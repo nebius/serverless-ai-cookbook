@@ -4,7 +4,7 @@
 
 Run GPU workloads on [Nebius Serverless](https://nebius.com/services/serverless) — no infrastructure management, per-second billing, GPU in minutes.
 
-This repo contains runnable code samples for **Serverless AI Jobs** (batch workloads that auto-terminate) and **Endpoints** (persistent HTTP-accessible services), plus **1-click templates** that open the Nebius Console with fields pre-filled. Examples cover model training, fine-tuning, inference serving, AI agents, and scientific simulations.
+This repo contains runnable examples for **Serverless AI Jobs** (batch workloads that auto-terminate), **Endpoints** (persistent HTTP-accessible services), and **Devlabs** (interactive browser workspaces), plus **1-click templates** that open the Nebius Console with fields pre-filled. Examples cover model training, fine-tuning, inference serving, AI agents, and scientific simulations.
 
 ## Quickstart (30 seconds)
 
@@ -52,6 +52,7 @@ Lowest-friction first runs.
 
 - [`first-job`](./quickstarts/first-job.md) — run `nvidia-smi` in a Serverless AI job
 - [`first-endpoint`](./quickstarts/first-endpoint.md) — deploy a quick `nginx` endpoint
+- [`comfyui-devlab`](./quickstarts/comfyui-devlab/README.md) — generate an image with ComfyUI and reuse the installed models after a Devlab restart
 
 ### 📦 Templates
 
