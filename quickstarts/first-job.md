@@ -28,7 +28,7 @@ It is the fastest way to verify quota, subnet routing, image startup, and GPU vi
 
 ### Prerequisites
 
-- Nebius CLI is installed and configured (see [Setup](../README.md#setup))
+- Nebius CLI 0.12.309 or newer is installed and configured (see [Prerequisites](../README.md#prerequisites))
 - you are in a tenant group with admin permissions
 - VM quota is available (Administration -> Limits -> Quotas -> Compute -> Number of virtual machines)
 

@@ -43,7 +43,7 @@ This guide shows how to:
 
 ## 🚀 Prerequisites
 
-- Nebius CLI installed and authenticated
+- Nebius CLI 0.12.309 or newer, installed and authenticated
 - Python `3.11+` installed locally
 - Docker installed locally
 - Access to Nebius Serverless Jobs
@@ -183,7 +183,7 @@ nebius ai job create \
   --platform "gpu-l40s-a" \
   --preset "1gpu-8vcpu-32gb" \
   --timeout "1h" \
-  --entrypoint "python" \
+  --container-command "python" \
   --args "-m openmm.testInstallation"
 ```
 

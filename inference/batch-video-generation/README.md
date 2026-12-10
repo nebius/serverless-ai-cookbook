@@ -26,7 +26,7 @@ Powered by Nebius Serverless AI · [Recorded test runs](VALIDATION.md)
 
 You need a [Nebius AI Cloud account](https://docs.nebius.com/signup-billing/sign-up) and a project where you can run a paid GPU Endpoint. Use your project’s region if it offers Serverless AI and a compatible preemptible GPU. You’ll need 500 GiB of disk quota and permission to use a pricing policy. [Availability by region](https://docs.nebius.com/overview/regions)
 
-On your Mac or Ubuntu machine, you need Git, Python 3.10+, the [Nebius CLI](https://docs.nebius.com/cli/install) 0.12.303+, and FFmpeg with `ffprobe`. The GPU runs on Nebius.
+On your Mac or Ubuntu machine, you need Git, Python 3.10+, the [Nebius CLI](https://docs.nebius.com/cli/install) 0.12.309+, and FFmpeg with `ffprobe`. The GPU runs on Nebius.
 
 ```bash
 git clone https://github.com/nebius/serverless-ai-cookbook.git

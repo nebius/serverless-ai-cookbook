@@ -107,6 +107,26 @@ These include:
 
 ---
 
+## Nebius CLI Version
+
+Examples need Nebius CLI **0.12.309** or newer.
+A recipe may ask for a newer version.
+
+```bash
+nebius version
+nebius update
+```
+
+Replace outdated commands and flags:
+
+| Outdated | Use instead |
+| --- | --- |
+| `nebius iam project ...` (removed after 2026-12-16) | `nebius iam v2 project ...` |
+| `nebius ai job create --entrypoint` | `--container-command` |
+| `nebius vpc subnet list` + first item, to find a subnet | omit `--subnet-id`, or `nebius vpc network get-default` |
+
+---
+
 ## Network and Subnet Selection
 
 Jobs, endpoints and Devlabs don't need `--subnet-id`.

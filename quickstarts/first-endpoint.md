@@ -29,7 +29,7 @@ It validates endpoint lifecycle, network exposure, and auth behavior before movi
 
 ## Prerequisites
 
-- Nebius CLI is installed and configured (see [Setup](../README.md#setup))
+- Nebius CLI 0.12.309 or newer is installed and configured (see [Prerequisites](../README.md#prerequisites))
 - you are in a tenant group with admin permissions
 - quota is available:
   - Compute -> Number of virtual machines

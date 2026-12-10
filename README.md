@@ -31,7 +31,7 @@ nebius ai logs "$JOB_ID"
 ## Prerequisites
 
 0. [Create a Nebius account](https://console.nebius.com) and set up a project
-1. [Install the Nebius CLI](https://docs.nebius.com/cli/install)
+1. [Install the Nebius CLI](https://docs.nebius.com/cli/install) 0.12.309 or newer. Check with `nebius version`; upgrade with `nebius update`.
 2. [Configure your CLI profile](https://docs.nebius.com/cli/configure)
 
 ## Example catalog

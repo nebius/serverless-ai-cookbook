@@ -125,8 +125,8 @@ def version_check():
         v = tuple(int(x) for x in p.stdout.strip().split('.')[:3])
     except ValueError:
         v = ()
-    if p.returncode or v < (0, 12, 303):
-        raise RuntimeError('Install/update Nebius CLI to 0.12.303 or newer: nebius update. Current Spot pricing flags are required.')
+    if p.returncode or v < (0, 12, 309):
+        raise RuntimeError('Install/update Nebius CLI to 0.12.309 or newer: nebius update. Current Spot pricing flags and default-subnet selection are required.')
 
 
 def create(args):

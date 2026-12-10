@@ -16,7 +16,7 @@ Build a searchable index of 1,000 Wikipedia reference passages from the Databric
 
 You need a [Nebius AI Cloud account](https://docs.nebius.com/signup-billing/sign-up) with access to a project that can run paid GPU workloads. Use your project's region if it offers Serverless AI, Object Storage and a compatible preemptible GPU. [Regional availability](https://docs.nebius.com/overview/regions)
 
-On your computer, install Git and the [Nebius CLI](https://docs.nebius.com/cli/install) 0.12.305 or newer, then get the recipe:
+On your computer, install Git and the [Nebius CLI](https://docs.nebius.com/cli/install) 0.12.309 or newer, then get the recipe:
 
 ```bash
 git clone https://github.com/nebius/serverless-ai-cookbook.git
