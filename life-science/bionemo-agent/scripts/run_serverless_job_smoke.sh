@@ -43,7 +43,7 @@ fi
 echo "Submitting Nebius AI Job: $JOB_NAME"
 "${CREATE_CMD[@]}"
 
-GET_CMD=(nebius ai job get-by-name --name "$JOB_NAME" --format "jsonpath={.metadata.id}")
+GET_CMD=(nebius ai job list --filter "metadata.name = \"$JOB_NAME\"" --format "jsonpath={.items[0].metadata.id}")
 if [[ -n "$PARENT_ID" ]]; then
   GET_CMD+=(--parent-id "$PARENT_ID")
 fi

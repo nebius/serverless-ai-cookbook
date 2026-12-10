@@ -73,6 +73,16 @@ def cli(args, *, required=True):
         raise RuntimeError('Nebius returned unexpected output. Inspect the resource before retrying a write.')
 
 
+def endpoint_by_name(project_id, name):
+    """Return the Endpoint with this exact name, or None."""
+    found = cli(['ai', 'endpoint', 'list', '--parent-id', project_id,
+                 '--filter', f'metadata.name = {json.dumps(name)}'], required=False)
+    items = (found or {}).get('items') or []
+    if len(items) > 1:
+        raise RuntimeError('Several Endpoints share this name. Choose a new name, or deliberately attach one by ID.')
+    return items[0] if items else None
+
+
 def load_state():
     if not STATE.exists():
         raise RuntimeError('No Endpoint selected. Run create or attach first.')
@@ -125,8 +135,8 @@ def version_check():
         v = tuple(int(x) for x in p.stdout.strip().split('.')[:3])
     except ValueError:
         v = ()
-    if p.returncode or v < (0, 12, 309):
-        raise RuntimeError('Install/update Nebius CLI to 0.12.309 or newer: nebius update. Current Spot pricing flags and default-subnet selection are required.')
+    if p.returncode or v < (0, 12, 313):
+        raise RuntimeError('Install/update Nebius CLI to 0.12.313 or newer: nebius update. Spot pricing flags, name filters and default-subnet selection are required.')
 
 
 def create(args):
@@ -170,8 +180,7 @@ def create(args):
         return
     if not args.yes:
         raise RuntimeError('Review the command and current pricing, then add --yes to launch paid compute.')
-    existing = cli(['ai', 'endpoint', 'get-by-name', '--parent-id', args.project_id,
-                    '--name', args.name], required=False)
+    existing = endpoint_by_name(args.project_id, args.name)
     if existing and existing.get('metadata', {}).get('id'):
         if not existing.get('spec', {}).get('preemptible'):
             raise RuntimeError('That name exists on regular compute; select a new name for this Spot recipe.')
@@ -187,8 +196,7 @@ def create(args):
         cli([*command, '--async', '--retries', '1'])
         ep = None
         for _ in range(12):
-            ep = cli(['ai', 'endpoint', 'get-by-name', '--parent-id', args.project_id,
-                      '--name', args.name], required=False)
+            ep = endpoint_by_name(args.project_id, args.name)
             if ep and ep.get('metadata', {}).get('id'):
                 break
             time.sleep(2)

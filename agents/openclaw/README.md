@@ -138,7 +138,8 @@ The endpoint will take a few minutes to start while the container image is pulle
 ## Step 4 — Wait for Running status
 
 ```bash
-nebius ai endpoint get-by-name --name demo-openclaw-cpu --format json | jq '.status.state'
+nebius ai endpoint list --filter 'metadata.name = "demo-openclaw-cpu"' \
+  --format json | jq '.items[0].status.state'
 ```
 
 Repeat until you see `"RUNNING"`.
@@ -148,8 +149,8 @@ Repeat until you see `"RUNNING"`.
 ## Step 5 — Get the endpoint IP
 
 ```bash
-export CPU_IP=$(nebius ai endpoint get-by-name --name demo-openclaw-cpu \
-  --format json | jq -r '.status.public_endpoints[0]')
+export CPU_IP=$(nebius ai endpoint list --filter 'metadata.name = "demo-openclaw-cpu"' \
+  --format json | jq -r '.items[0].status.public_endpoints[0]')
 echo $CPU_IP
 ```
 
@@ -206,7 +207,8 @@ Delete the endpoint when you're done to avoid charges:
 
 ```bash
 nebius ai endpoint delete \
-  $(nebius ai endpoint get-by-name --name demo-openclaw-cpu --format json | jq -r '.metadata.id')
+  $(nebius ai endpoint list --filter 'metadata.name = "demo-openclaw-cpu"' \
+    --format jsonpath='{.items[0].metadata.id}')
 ```
 
 ---

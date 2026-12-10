@@ -212,8 +212,8 @@ export BIONEMO_API_KEY="$AUTH_TOKEN"
 When the service endpoint reaches `RUNNING`, set `BIONEMO_BASE_URL`:
 
 ```bash
-export BIONEMO_ENDPOINT_ID=$(nebius ai endpoint get-by-name --name "$BIONEMO_ENDPOINT_NAME" \
-  --format jsonpath='{.metadata.id}')
+export BIONEMO_ENDPOINT_ID=$(nebius ai endpoint list --filter "metadata.name = \"$BIONEMO_ENDPOINT_NAME\"" \
+  --format jsonpath='{.items[0].metadata.id}')
 
 export BIONEMO_BASE_URL="http://$(nebius ai endpoint get "$BIONEMO_ENDPOINT_ID" \
   --format json | jq -r '.status.public_endpoints[0]')"
@@ -329,8 +329,8 @@ unset BIONEMO_API_KEY
 Wait until the endpoint reaches `RUNNING`:
 
 ```bash
-export ENDPOINT_ID=$(nebius ai endpoint get-by-name --name "$ENDPOINT_NAME" \
-  --format jsonpath='{.metadata.id}')
+export ENDPOINT_ID=$(nebius ai endpoint list --filter "metadata.name = \"$ENDPOINT_NAME\"" \
+  --format jsonpath='{.items[0].metadata.id}')
 
 nebius ai endpoint get "$ENDPOINT_ID" --format json | jq '.status.state'
 ```
@@ -464,7 +464,7 @@ GPU availability, preset names, and model identifiers vary by project and region
 - **`call_bionemo_service` returns `configured=false`:** set `BIONEMO_BASE_URL` and, if needed, `BIONEMO_API_KEY` or `BIONEMO_API_KEY_SECRET`.
 - **Self-hosted service returns 401:** use the same token from the service endpoint as `BIONEMO_API_KEY`, or create a MysteryBox secret with payload key `BIONEMO_API_KEY`.
 - **Image pull or cold start is slow:** keep this agent on CPU, use a small preset first, and move heavy model inference to a separate endpoint or job.
-- **`multiple subnets found, specify subnet using --subnet-id flag`:** set a subnet explicitly. Nebius CLI 0.12.309 and newer pick the default subnet instead; run `nebius update`. To choose one, set `SUBNET_ID` from `nebius vpc subnet list --format json | jq -r '.items[] | [.metadata.id, .metadata.name] | @tsv'`. See [Network and Subnet Selection](../../DEVELOPER_GUIDE.md#network-and-subnet-selection).
+- **`multiple subnets found, specify subnet using --subnet-id flag`:** set a subnet explicitly. Nebius CLI 0.12.313 and newer pick the default subnet instead; run `nebius update`. To choose one, set `SUBNET_ID` from `nebius vpc subnet list --format json | jq -r '.items[] | [.metadata.id, .metadata.name] | @tsv'`. See [Network and Subnet Selection](../../DEVELOPER_GUIDE.md#network-and-subnet-selection).
 
 ## Cleanup
 

@@ -43,7 +43,7 @@ This guide shows how to:
 
 ## 🚀 Prerequisites
 
-- Nebius CLI 0.12.309 or newer, installed and authenticated
+- Nebius CLI 0.12.313 or newer, installed and authenticated
 - Python `3.11+` installed locally
 - Docker installed locally
 - Access to Nebius Serverless Jobs

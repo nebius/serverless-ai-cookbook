@@ -71,7 +71,7 @@ cat <<EOF
 
 Wait for readiness, then call it:
 
-  ID=\$(nebius ai endpoint get-by-name --parent-id "${PROJECT_ID}" --name "${NIM_NAME}" --format jsonpath='{.metadata.id}')
+  ID=\$(nebius ai endpoint list --parent-id "${PROJECT_ID}" --filter 'metadata.name = "${NIM_NAME}"' --format jsonpath='{.items[0].metadata.id}')
   IP=\$(nebius ai endpoint get "\$ID" --format json | jq -r '.status.public_endpoints[0]')
   # poll until {"status":"ready"}:
   curl -s "http://\$IP/v1/health/ready" -H "Authorization: Bearer ${AUTH_TOKEN}"

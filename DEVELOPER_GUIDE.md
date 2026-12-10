@@ -109,7 +109,7 @@ These include:
 
 ## Nebius CLI Version
 
-Examples need Nebius CLI **0.12.309** or newer.
+Examples need Nebius CLI **0.12.313** or newer.
 A recipe may ask for a newer version.
 
 ```bash
@@ -123,6 +123,8 @@ Replace outdated commands and flags:
 | --- | --- |
 | `nebius iam project ...` (removed after 2026-12-16) | `nebius iam v2 project ...` |
 | `nebius ai job create --entrypoint` | `--container-command` |
+| `nebius ai job get-by-name --name N` (removed after 2027-02-01; same for `endpoint`, `devlab`) | `nebius ai job list --filter 'metadata.name = "N"'`, then read `.items[0]` |
+| `nebius mysterybox secret ...`, `nebius mysterybox payload get` | `nebius secretstash v1 secret ...`, `nebius secretstash v1 payload get` |
 | `nebius vpc subnet list` + first item, to find a subnet | omit `--subnet-id`, or `nebius vpc network get-default` |
 
 ---

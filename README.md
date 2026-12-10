@@ -21,8 +21,8 @@ nebius ai job create \
   --timeout 15m
 
 # Get the job ID and stream logs
-export JOB_ID=$(nebius ai job get-by-name --name my-first-job \
-  --format jsonpath='{.metadata.id}')
+export JOB_ID=$(nebius ai job list --filter 'metadata.name = "my-first-job"' \
+  --format jsonpath='{.items[0].metadata.id}')
 nebius ai logs "$JOB_ID"
 ```
 
@@ -31,7 +31,7 @@ nebius ai logs "$JOB_ID"
 ## Prerequisites
 
 0. [Create a Nebius account](https://console.nebius.com) and set up a project
-1. [Install the Nebius CLI](https://docs.nebius.com/cli/install) 0.12.309 or newer. Check with `nebius version`; upgrade with `nebius update`.
+1. [Install the Nebius CLI](https://docs.nebius.com/cli/install) 0.12.313 or newer. Check with `nebius version`; upgrade with `nebius update`.
 2. [Configure your CLI profile](https://docs.nebius.com/cli/configure)
 
 ## Example catalog

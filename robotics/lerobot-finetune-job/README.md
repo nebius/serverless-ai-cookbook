@@ -429,7 +429,7 @@ nebius ai job create \
 | `Using device: cpu` in cloud logs | Check `--platform gpu-h100-sxm` and `--preset 1gpu-16vcpu-200gb` are set |
 | `ModuleNotFoundError: lerobot` | Image not built correctly — rebuild with `docker build --no-cache` |
 | Job completes but no S3 results | Check all `AWS_*` and `S3_*` env vars are set and the bucket exists |
-| `multiple subnets found` on submission | Export `SUBNET_ID` and add `--subnet-id "$SUBNET_ID"` to `job create`. Nebius CLI 0.12.309 and newer pick the default subnet instead; run `nebius update` |
+| `multiple subnets found` on submission | Export `SUBNET_ID` and add `--subnet-id "$SUBNET_ID"` to `job create`. Nebius CLI 0.12.313 and newer pick the default subnet instead; run `nebius update` |
 | OOM on L40S | Reduce `--batch-size` to 4 or switch to `--platform gpu-h100-sxm` |
 | `No such option: --config-path` (Typer error) | You're hitting the default `python -m train.run` entrypoint. To use upstream `lerobot-train` directly, override it with `--container-command "bash"` and pass the full command via `--args "-c '...'"` (see [Advanced](#adapting-to-your-own-use-case)). |
 | `lerobot-train: error: unrecognized arguments: --config-path …` | draccus uses **underscores**: pass `--config_path=...` (with `=`), not `--config-path`. Same rule for `--output_dir`, `--batch_size`, `--save_freq`. |

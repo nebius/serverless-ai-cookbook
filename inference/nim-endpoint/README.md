@@ -118,8 +118,8 @@ nebius ai endpoint create \
 `RUNNING` means the container is up — the NIM may still be downloading weights / building its engine. Poll the health route:
 
 ```bash
-export ENDPOINT_ID=$(nebius ai endpoint get-by-name --parent-id "$PROJECT_ID" \
-  --name "$NIM_NAME" --format jsonpath='{.metadata.id}')
+export ENDPOINT_ID=$(nebius ai endpoint list --parent-id "$PROJECT_ID" \
+  --filter "metadata.name = \"$NIM_NAME\"" --format jsonpath='{.items[0].metadata.id}')
 export ENDPOINT_IP=$(nebius ai endpoint get "$ENDPOINT_ID" \
   --format json | jq -r '.status.public_endpoints[0]')
 export URL="http://${ENDPOINT_IP}"

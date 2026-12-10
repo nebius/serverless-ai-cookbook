@@ -28,7 +28,7 @@ It is the fastest way to verify quota, subnet routing, image startup, and GPU vi
 
 ### Prerequisites
 
-- Nebius CLI 0.12.309 or newer is installed and configured (see [Prerequisites](../README.md#prerequisites))
+- Nebius CLI 0.12.313 or newer is installed and configured (see [Prerequisites](../README.md#prerequisites))
 - you are in a tenant group with admin permissions
 - VM quota is available (Administration -> Limits -> Quotas -> Compute -> Number of virtual machines)
 
@@ -51,8 +51,8 @@ nebius ai job create \
   --preset 1gpu-8vcpu-32gb \
   --timeout 15m
 
-export JOB_ID=$(nebius ai job get-by-name --name my-job \
-  --format jsonpath='{.metadata.id}')
+export JOB_ID=$(nebius ai job list --filter 'metadata.name = "my-job"' \
+  --format jsonpath='{.items[0].metadata.id}')
 nebius ai job get "$JOB_ID"
 nebius ai logs "$JOB_ID"
 ```

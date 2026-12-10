@@ -47,7 +47,7 @@ These are observations from one calibrated scene, not a performance guarantee. C
 ## Requirements and compute
 
 - Unity Editor **6000.6.5f1**, licensed and installed with **Linux Build Support (Mono)**. See [Unity setup](docs/build-unity.md). No local NVIDIA GPU is required to build; running the Linux player requires native Linux x86-64 with NVIDIA graphics or the cloud job below.
-- Docker with Linux AMD64 build support, authenticated [Nebius CLI](https://docs.nebius.com/cli/install) 0.12.309 or newer, and AWS CLI configured for Object Storage.
+- Docker with Linux AMD64 build support, authenticated [Nebius CLI](https://docs.nebius.com/cli/install) 0.12.313 or newer, and AWS CLI configured for Object Storage.
 - Python 3.11+ and FFmpeg (`ffmpeg` and `ffprobe`) for local artifact checks. Extra policy/ROS checks run inside the image.
 - A project, bucket, registry, and L40S quota in the same region. The robot source and shipped model are public and ungated.
 

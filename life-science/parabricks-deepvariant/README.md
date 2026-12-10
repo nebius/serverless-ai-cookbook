@@ -131,7 +131,7 @@ unset NGC_API_KEY
 Example CLI creation:
 
 ```bash
-nebius mysterybox secret create \
+nebius secretstash v1 secret create \
   --parent-id "$PARENT_ID" \
   --name parabricks-ngc-registry \
   --secret-version-payload '[

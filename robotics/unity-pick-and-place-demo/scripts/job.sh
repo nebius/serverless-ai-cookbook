@@ -26,7 +26,7 @@ Artifacts: unity-articulations/$RUN_ID/ (bucket ID: $NEBIUS_BUCKET_ID)
 Completion receipt: unity-articulations/$RUN_ID/result.json
 
 Find the job ID:
-  nebius ai job get-by-name --name "unity-$RUN_ID" --profile "$NEBIUS_PROFILE" ${NEBIUS_PROJECT_ID:+--parent-id "$NEBIUS_PROJECT_ID"}
+  nebius ai job list --filter 'metadata.name = "unity-$RUN_ID"' --profile "$NEBIUS_PROFILE" ${NEBIUS_PROJECT_ID:+--parent-id "$NEBIUS_PROJECT_ID"} --format jsonpath='{.items[0].metadata.id}'
 Monitor (replace JOB_ID with the returned ID):
   nebius ai job get JOB_ID --profile "$NEBIUS_PROFILE"
   nebius ai job logs JOB_ID --profile "$NEBIUS_PROFILE" --tail 80

@@ -29,7 +29,7 @@ It validates endpoint lifecycle, network exposure, and auth behavior before movi
 
 ## Prerequisites
 
-- Nebius CLI 0.12.309 or newer is installed and configured (see [Prerequisites](../README.md#prerequisites))
+- Nebius CLI 0.12.313 or newer is installed and configured (see [Prerequisites](../README.md#prerequisites))
 - you are in a tenant group with admin permissions
 - quota is available:
   - Compute -> Number of virtual machines
@@ -67,8 +67,8 @@ nebius ai endpoint create \
   --auth token \
   --token "$AUTH_TOKEN"
 
-export ENDPOINT_ID=$(nebius ai endpoint get-by-name \
-  --name qs-endpoint-nginx --format jsonpath='{.metadata.id}')
+export ENDPOINT_ID=$(nebius ai endpoint list \
+  --filter 'metadata.name = "qs-endpoint-nginx"' --format jsonpath='{.items[0].metadata.id}')
 export ENDPOINT_IP=$(nebius ai endpoint get "$ENDPOINT_ID" \
   --format jsonpath='{.status.public_endpoints[0]}')
 echo "ENDPOINT_IP=$ENDPOINT_IP"
