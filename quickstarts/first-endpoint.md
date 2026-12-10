@@ -76,7 +76,7 @@ curl -v "http://$ENDPOINT_IP" -H "Authorization: Bearer $AUTH_TOKEN"
 curl -v "http://$ENDPOINT_IP"
 ```
 
-Note: If your organization uses custom networking, you might need to to specify `--subnet-id`. See [Network and Subnet Selection](../DEVELOPER_GUIDE.md#network-and-subnet-selection) for details.
+Note: `--subnet-id` is optional. Without it, the endpoint uses the project's default subnet, and creates one on a new project. To use a specific subnet, see [Network and Subnet Selection](../DEVELOPER_GUIDE.md#network-and-subnet-selection).
 
 ## Expected output
 

@@ -19,7 +19,7 @@ Open ComfyUI in your browser, generate a ceramic fox with Z-Image Turbo, then re
 
 ## Prerequisites
 
-- A billing-enabled [Nebius AI Cloud](https://console.nebius.com) project with quota for an available GPU and a subnet with outbound internet access.
+- A billing-enabled [Nebius AI Cloud](https://console.nebius.com) project with quota for an available GPU.
 - For the tested SSH installation, [install and configure the Nebius CLI](https://docs.nebius.com/cli/install) for your project. Have an SSH key pair ready. You can create one locally with `ssh-keygen -t ed25519`.
 - Open `quickstarts/comfyui-devlab/` in your checkout to find the workflow and installer.
 
@@ -32,7 +32,7 @@ Use the managed **ComfyUI** template and a GPU that fits your workflow. The [rec
 ### 1. Create the Devlab
 
 1. In Console, go to **Serverless AI → Devlabs → Create Devlab**. Choose **Template → ComfyUI → Use template** and save the generated app password.
-2. Select your GPU and subnet. Leave the shared models directory and extra volume mounts empty to use the template workspace. For SSH, add your public key under **Access**. The tested route used **Auto dynamic IP**. [Devlab creation and access](https://docs.nebius.com/serverless/devlabs/create)
+2. Select your GPU. Keep the default subnet unless you need a specific one. Leave the shared models directory and extra volume mounts empty to use the template workspace. For SSH, add your public key under **Access**. The tested route used **Auto dynamic IP**. [Devlab creation and access](https://docs.nebius.com/serverless/devlabs/create)
 3. Click **Create Devlab**. When it reaches **Running**, choose **Copy endpoint URL**, open it in your browser, and sign in with the app password.
 
 ### 2. Open the workflow and install the models

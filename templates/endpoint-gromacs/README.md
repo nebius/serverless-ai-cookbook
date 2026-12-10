@@ -218,7 +218,6 @@ Then create the same service from the CLI:
 
 ```bash
 export NEBIUS_PROJECT_ID='project-...'
-export NEBIUS_SUBNET_ID='vpcsubnet-...'
 
 nebius ai endpoint create \
   --parent-id "$NEBIUS_PROJECT_ID" \
@@ -230,7 +229,6 @@ nebius ai endpoint create \
   --container-port 8000 \
   --disk-size 100Gi \
   --shm-size 16Gi \
-  --subnet-id "$NEBIUS_SUBNET_ID" \
   --auth token \
   --volume "$GROMACS_VOLUME"
 ```

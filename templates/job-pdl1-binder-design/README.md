@@ -45,7 +45,6 @@ installs its dependencies at startup, so the first minutes of GPU time are setup
 
 ```bash
 export NEBIUS_PROJECT_ID='project-...'
-export NEBIUS_SUBNET_ID='vpcsubnet-...'
 # bucket in the same project and region; create with:
 #   nebius storage bucket create --name rfd4-data --parent-id <project-id>
 export BUCKET=$(nebius storage bucket get-by-name --name rfd4-data --format jsonpath='{.metadata.id}')
@@ -68,7 +67,6 @@ nebius ai job create \
   --platform gpu-h100-sxm \
   --preset 1gpu-16vcpu-200gb \
   --disk-size 200Gi \
-  --subnet-id "$NEBIUS_SUBNET_ID" \
   --volume "$BUCKET:/data:rw" \
   --container-command /bin/bash \
   --args "-lc \"$RFD4_CMD\""

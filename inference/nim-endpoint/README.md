@@ -40,7 +40,7 @@ NIMs ship optimized, production-ready inference (TensorRT-LLM / SGLang backends,
 - Nebius CLI installed and authenticated, with the profile pointed at your project
 - An **NGC API key** with access to the NIM (`nvapi-...`, from <https://org.ngc.nvidia.com/setup/api-keys>)
 - `docker` (to mirror the image) and `jq`
-- GPU endpoint quota, a Container Registry, and a subnet in your project/region
+- GPU endpoint quota and a Container Registry in your project's region
 
 ### Runtime / compute
 
@@ -97,9 +97,6 @@ docker push "${REGISTRY}/${NIM_NAME}:${NIM_TAG}"
 ### 2. Create the endpoint (from your Container Registry)
 
 ```bash
-export SUBNET_ID=$(nebius vpc subnet list --parent-id "$PROJECT_ID" \
-  --format json | jq -r '.items[0].metadata.id')
-
 nebius ai endpoint create \
   --parent-id "$PROJECT_ID" \
   --name "${NIM_NAME}" \
@@ -108,7 +105,6 @@ nebius ai endpoint create \
   --platform "$PLATFORM" \
   --preset "$PRESET" \
   --disk-size 150Gi \
-  --subnet-id "$SUBNET_ID" \
   --env NGC_API_KEY="$NGC_API_KEY" \
   --public \
   --auth token \

@@ -234,7 +234,7 @@ Why these flags matter:
 - **`--log-every 5`** — `train.py` defaults to `--log-every 20`. Combined with a slow first batch, you'd wait minutes for the first heartbeat. `5` gives a useful "is this thing alive?" signal within a minute.
 - **`HF_TOKEN`** — optional but recommended; the entrypoint pulls `lerobot/smolvla_base` from the HF Hub and unauthenticated requests are rate-limited.
 
-> **Multiple subnets?** Add `--subnet-id "$SUBNET_ID"` if the CLI asks you to pick one.
+> **Subnet:** the job uses the project's default subnet. To use a specific one, add `--subnet-id "$SUBNET_ID"`.
 
 Watch logs:
 
@@ -361,7 +361,7 @@ uv run python scripts/run_policy.py \
 | Volume not mounted (`/mnt/bucket` empty) | `BUCKET_ID` must be the resource id (`storagebucket-...`), not the bucket name |
 | `No such file or directory: /mnt/bucket/code/smolvla-bundle.zip` | Bundle upload failed — re-run Step 4 and verify with `aws s3 ls "s3://$BUCKET_NAME/code/"` |
 | `uv sync` fails | `uv.lock` missing from bundle — make sure `build_bundle.sh` finished without errors |
-| `multiple subnets found` on submission | Export `SUBNET_ID` and add `--subnet-id "$SUBNET_ID"` to `job create` |
+| `multiple subnets found` on submission | Export `SUBNET_ID` and add `--subnet-id "$SUBNET_ID"` to `job create`. Current CLI versions (tested with 0.12.309) pick the default subnet instead |
 | Logs frozen — only setup messages, no `step …` lines | Python is block-buffering stdout under the cloud-job logger. Make sure `--env "PYTHONUNBUFFERED=1"` is on the job (it is in Step 5). Also pass `--log-every 5` for an early heartbeat — `train.py` defaults to logging every 20 steps, which combined with a slow first batch can mean minutes of silence even when healthy. |
 | OOM (`CUDA out of memory`) on L40S | The HF SmolVLA docs' `batch_size=64` is sized for A100 (80 GB). On L40S (48 GB) drop to **`BATCH_SIZE=8`** (default in Step 5). For mid-scale, try 16. Need batch=64? Switch to `--platform gpu-h100-sxm --preset 1gpu-16vcpu-200gb` (see [Adapting](#adapting--scaling-up)). |
 | `Warning: You are sending unauthenticated requests to the HF Hub` | Pass `--env "HF_TOKEN=$HF_TOKEN"`. The base-checkpoint download will work without it but is rate-limited and can stall on retries. |

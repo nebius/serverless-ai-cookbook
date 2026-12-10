@@ -94,7 +94,7 @@ export PLATFORM="<gpu-platform>"
 export PRESET="<gpu-preset>"
 ```
 
-If your project requires an explicit subnet, export it once:
+Jobs use the project's default subnet. To use a specific subnet, export it once:
 
 ```bash
 export SUBNET_ID="<subnet-id>"

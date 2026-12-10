@@ -24,7 +24,7 @@ Powered by Nebius Serverless AI · [Recorded test runs](VALIDATION.md)
 
 ## 1. Set up
 
-You need a [Nebius AI Cloud account](https://docs.nebius.com/signup-billing/sign-up) and a project where you can run a paid GPU Endpoint. Use your project’s region if it offers Serverless AI and a compatible preemptible GPU. You’ll need an internet-enabled subnet, 500 GiB of disk quota and permission to use a pricing policy. [Availability by region](https://docs.nebius.com/overview/regions)
+You need a [Nebius AI Cloud account](https://docs.nebius.com/signup-billing/sign-up) and a project where you can run a paid GPU Endpoint. Use your project’s region if it offers Serverless AI and a compatible preemptible GPU. You’ll need 500 GiB of disk quota and permission to use a pricing policy. [Availability by region](https://docs.nebius.com/overview/regions)
 
 On your Mac or Ubuntu machine, you need Git, Python 3.10+, the [Nebius CLI](https://docs.nebius.com/cli/install) 0.12.303+, and FFmpeg with `ffprobe`. The GPU runs on Nebius.
 
@@ -35,7 +35,7 @@ cd serverless-ai-cookbook/inference/batch-video-generation
 
 Use your existing CLI profile for that project (`nebius profile activate PROFILE_NAME` to switch). If this is your first sign-in, run `nebius profile create` and select the project.
 
-Install FFmpeg with `brew install ffmpeg` on macOS or `sudo apt-get update && sudo apt-get install -y ffmpeg` on Ubuntu. If needed, [create a network and subnet](https://docs.nebius.com/vpc/networking/resources). Return here after opening a new terminal.
+Install FFmpeg with `brew install ffmpeg` on macOS or `sudo apt-get update && sudo apt-get install -y ffmpeg` on Ubuntu. Return here after opening a new terminal.
 
 Check the tools and the bundled prompts:
 
@@ -60,12 +60,11 @@ nebius compute platform list --parent-id YOUR_PROJECT_ID
 
 Choose a platform marked `allowed_for_preemptibles: true` and a single-GPU preset. We tested `gpu-h100-sxm` with `1gpu-16vcpu-200gb` in `eu-north1`. If your project offers an H200, for example, you can select `gpu-h200-sxm` and `1gpu-16vcpu-200gb`. [GPU platforms and presets](https://docs.nebius.com/compute/virtual-machines/types)
 
-In Billing → Pricing → Pricing policy, select an active policy for **the same project and GPU platform**. If you need one, choose Create pricing policy and set your maximum price per GPU hour. Copy its ID and the subnet ID (Networking → Virtual Networks → Subnets) into the file below. Set `GPU_PLATFORM` and `GPU_PRESET` to the pair you chose. [Pricing policies](https://docs.nebius.com/signup-billing/manage-pricing-policy)
+In Billing → Pricing → Pricing policy, select an active policy for **the same project and GPU platform**. If you need one, choose Create pricing policy and set your maximum price per GPU hour. Copy its ID into the file below. Set `GPU_PLATFORM` and `GPU_PRESET` to the pair you chose. [Pricing policies](https://docs.nebius.com/signup-billing/manage-pricing-policy)
 
 ```bash
 cat > .env <<'ENV'
 export NEBIUS_PROJECT_ID="YOUR_PROJECT_ID"
-export NEBIUS_SUBNET_ID="YOUR_SUBNET_ID"
 export SPOT_PRICING_POLICY_ID="YOUR_POLICY_ID"
 export GPU_PLATFORM="YOUR_GPU_PLATFORM"
 export GPU_PRESET="YOUR_ONE_GPU_PRESET"
@@ -79,15 +78,23 @@ Check the configuration, create the Endpoint and wait for Wan. On Ubuntu, replac
 
 ```bash
 python3 scripts/endpoint.py create \
-  --project-id "$NEBIUS_PROJECT_ID" --subnet-id "$NEBIUS_SUBNET_ID" \
+  --project-id "$NEBIUS_PROJECT_ID" \
   --spot-pricing-policy-id "${SPOT_PRICING_POLICY_ID:?Set SPOT_PRICING_POLICY_ID}" \
   --name wan-video-dataset --dry-run &&
 python3 scripts/endpoint.py create \
-  --project-id "$NEBIUS_PROJECT_ID" --subnet-id "$NEBIUS_SUBNET_ID" \
+  --project-id "$NEBIUS_PROJECT_ID" \
   --spot-pricing-policy-id "${SPOT_PRICING_POLICY_ID:?Set SPOT_PRICING_POLICY_ID}" \
   --name wan-video-dataset --yes &&
 caffeinate -i python3 scripts/endpoint.py wait --timeout 1800
 ```
+
+If the check fails with `cannot validate without a subnet`, the project has no network yet. Create it once, then run the block again:
+
+```bash
+nebius vpc network create-default --parent-id "$NEBIUS_PROJECT_ID" --name default-network
+```
+
+The Endpoint uses the project’s default subnet. To use another subnet, add `--subnet-id YOUR_SUBNET_ID` to both `create` commands.
 
 Continue when you see **Model API ready**. In our November 17, 2026 run, the first clip was saved about seven minutes after we started creating the Endpoint. Allow extra time for account setup and available capacity. If the wait times out, stop the Endpoint while you diagnose it. If you open a new terminal, return to this folder and run `source .env`.
 
@@ -209,11 +216,12 @@ verifies all 200 clips, show me the gallery. For a partial batch, keep that
 folder, its pending request IDs and .state/.
 
 For unfinished work, use my Nebius AI Cloud account and selected project.
-Read the project, subnet, policy and GPU settings from the recipe’s .env and
+Read the project, policy, GPU and optional subnet settings from the recipe’s .env and
 .state/endpoint.json if present. For a new Endpoint, list platforms in my
 project and choose a compatible preemptible platform and single-GPU preset.
-Set GPU_PLATFORM and GPU_PRESET together. Use my project’s internet-enabled
-subnet. Ask if a choice is unclear. The launcher handles authentication for
+Set GPU_PLATFORM and GPU_PRESET together. Use the project’s default subnet
+unless .env sets NEBIUS_SUBNET_ID. Ask before creating a default network.
+Ask if a choice is unclear. The launcher handles authentication for
 the public Wan model. Never ask me to paste credentials or print raw Endpoint
 details.
 

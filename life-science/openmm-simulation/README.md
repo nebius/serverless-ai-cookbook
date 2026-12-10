@@ -144,7 +144,7 @@ nebius ai job create \
   --args "--protein-id 1UBQ --steps 200"
 ```
 
-If your project has multiple subnets, append:
+The job uses the project's default subnet. To use a specific subnet, append:
 
 ```bash
 --subnet-id "$SUBNET_ID"

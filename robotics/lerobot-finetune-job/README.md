@@ -57,7 +57,7 @@ What this does:
 
 This trains without persisting the checkpoint (the VM is removed on completion). For **saving the checkpoint to your bucket**, add the `--env` lines from [Step 3](#step-3--launch-a-gpu-training-job).
 
-> **Multiple subnets?** If the CLI asks you to pick a subnet, export `SUBNET_ID` and append `--subnet-id "$SUBNET_ID"` to the command.
+> **Subnet:** the job uses the project's default subnet. To use a specific one, export `SUBNET_ID` and append `--subnet-id "$SUBNET_ID"`.
 
 ---
 
@@ -109,7 +109,7 @@ Install the [Nebius AI Cloud CLI](https://docs.nebius.com/cli/install) and [conf
 | Docker (optional) | Local smoke test before using cloud credits |
 | `nebius registry configure-helper` (optional) | Lets Docker pull the published image from Nebius Container Registry |
 | HuggingFace account (optional) | Required only for private datasets — `lerobot/pusht` is public |
-| Subnet ID (sometimes) | Only if your project has **multiple subnets** |
+| Subnet ID (optional) | Only to use a subnet other than the project's default |
 
 ## Step 1 — Try it locally first (optional but recommended)
 
@@ -200,7 +200,7 @@ nebius ai job create \
   --args "--policy act --dataset lerobot/pusht --steps 5000"
 ```
 
-> **Multiple VPC subnets:** If your tenancy has more than one subnet, add `--subnet-id "subnet-xxxxxxxx"` to the command. With a single subnet, omit this flag.
+> **Subnet:** omit `--subnet-id` to use the project's default subnet. To use another one, add `--subnet-id "vpcsubnet-..."`.
 
 Or use the helper script, which validates env vars and builds the command for you:
 
@@ -429,7 +429,7 @@ nebius ai job create \
 | `Using device: cpu` in cloud logs | Check `--platform gpu-h100-sxm` and `--preset 1gpu-16vcpu-200gb` are set |
 | `ModuleNotFoundError: lerobot` | Image not built correctly — rebuild with `docker build --no-cache` |
 | Job completes but no S3 results | Check all `AWS_*` and `S3_*` env vars are set and the bucket exists |
-| `multiple subnets found` on submission | Export `SUBNET_ID`, then add `--subnet-id "$SUBNET_ID"` to `job create` |
+| `multiple subnets found` on submission | Export `SUBNET_ID` and add `--subnet-id "$SUBNET_ID"` to `job create`. Current CLI versions (tested with 0.12.309) pick the default subnet instead |
 | OOM on L40S | Reduce `--batch-size` to 4 or switch to `--platform gpu-h100-sxm` |
 | `No such option: --config-path` (Typer error) | You're hitting the default `python -m train.run` entrypoint. To use upstream `lerobot-train` directly, override it with `--container-command "bash"` and pass the full command via `--args "-c '...'"` (see [Advanced](#adapting-to-your-own-use-case)). |
 | `lerobot-train: error: unrecognized arguments: --config-path …` | draccus uses **underscores**: pass `--config_path=...` (with `=`), not `--config-path`. Same rule for `--output_dir`, `--batch_size`, `--save_freq`. |

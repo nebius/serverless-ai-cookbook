@@ -86,13 +86,6 @@ export AWS_ACCESS_KEY_ID=<your-object-storage-access-key>
 export AWS_SECRET_ACCESS_KEY=<your-object-storage-secret>
 export BUCKET_NAME=<globally-unique-bucket-name>
 
-export SUBNET_ID=$(
-  nebius vpc subnet list \
-    --parent-id "$PARENT_ID" \
-    --format json \
-  | jq -r '.items[0].metadata.id'
-)
-
 export BUCKET_ID=$(
   nebius storage bucket create \
     --name "$BUCKET_NAME" \
@@ -126,7 +119,6 @@ aws \
 nebius ai job create \
   --name "tinyllama-ft-$(date +%Y%m%d-%H%M%S)" \
   --parent-id "$PARENT_ID" \
-  --subnet-id "$SUBNET_ID" \
   --image pytorch/pytorch:2.5.1-cuda12.4-cudnn9-devel \
   --container-command bash \
   --args "/mnt/data/start.sh" \
@@ -178,7 +170,6 @@ nebius ai job delete <job-id>
 nebius ai endpoint create \
   --name "tinyllama-vllm-$(date +%Y%m%d-%H%M%S)" \
   --parent-id "$PARENT_ID" \
-  --subnet-id "$SUBNET_ID" \
   --image vllm/vllm-openai:v0.7.3 \
   --auth none \
   --container-port 8000 \

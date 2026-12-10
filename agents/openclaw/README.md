@@ -46,12 +46,8 @@ export NEBIUS_API_KEY="your-tokenfactory-key"
 # Generate a random token to protect your gateway
 export AUTH_TOKEN=$(openssl rand -hex 32)
 
-# Fetch your project's subnet ID automatically
-export SUBNET_ID=$(nebius vpc subnet list --format jsonpath='{.items[0].metadata.id}')
-
 # Verify
 echo "AUTH_TOKEN=$AUTH_TOKEN"
-echo "SUBNET_ID=$SUBNET_ID"
 ```
 
 > **Save your AUTH_TOKEN** — you'll need it to connect to the UI and make API requests.
@@ -132,7 +128,6 @@ nebius ai endpoint create \
   --preset 8vcpu-32gb \
   --public \
   --container-port 18789 \
-  --subnet-id "$SUBNET_ID" \
   --env "OPENCLAW_GATEWAY_TOKEN=$AUTH_TOKEN"
 ```
 
