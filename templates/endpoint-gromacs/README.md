@@ -192,8 +192,6 @@ docker run --rm --gpus all -p 8000:8000 \
   <your-registry>/gromacs-rest-mcp:1
 ```
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 The tested image is `cr.eu-north1.nebius.cloud/e00jz93pkqx2m4vqj4/cb21@sha256:c291e308591382e2114e7a43146b4e4af4e4c47326397f935059c5094d4932ba`.
@@ -235,8 +233,6 @@ nebius ai endpoint create \
 
 With `--auth token` and no explicit token, the CLI generates one and displays it
 once. Copy it immediately; it cannot be recovered later.
-
-<!-- /factory:cli -->
 
 ## Cost and cleanup
 

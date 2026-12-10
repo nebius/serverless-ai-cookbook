@@ -103,8 +103,6 @@ creation and cannot be recovered later (recreate the endpoint to rotate it) — 
 > ⚠️ When you are done testing, **delete the endpoint** so it stops billing — see
 > [How to delete an endpoint](https://docs.nebius.com/serverless/endpoints/manage#how-to-delete-an-endpoint).
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 ```bash
@@ -130,8 +128,6 @@ nebius ai endpoint create \
 > change every 15 minutes while the resource is running, and a higher price does not
 > stop it. Capacity preemption can still stop it — see
 > [Choosing a pricing option](https://docs.nebius.com/signup-billing/pricing-policy#choosing-a-pricing-option).
-
-<!-- /factory:cli -->
 
 ## Troubleshooting
 

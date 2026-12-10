@@ -168,8 +168,6 @@ creation and cannot be recovered later (recreate the endpoint to rotate it) — 
 > ⚠️ When you are done testing, **delete the endpoint** so it stops billing — see
 > [How to delete an endpoint](https://docs.nebius.com/serverless/endpoints/manage#how-to-delete-an-endpoint).
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 ```bash
@@ -197,8 +195,6 @@ nebius ai endpoint create \
 ### Other platforms
 
 Also runs on **RTX Pro 6000 Blackwell**: `--platform gpu-rtx6000-a --preset 1gpu-24vcpu-218gb` in `uk-south2`, or `--platform gpu-rtx6000 --preset 1gpu-24vcpu-218gb` in `us-central1`, plus `--parent-id` of a project in that region (or pick the platform in the create form). Validated with the `660347b` image, which includes Blackwell `sm_120` kernels.
-
-<!-- /factory:cli -->
 
 ## Troubleshooting
 

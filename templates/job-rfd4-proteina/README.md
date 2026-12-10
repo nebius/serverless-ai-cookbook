@@ -33,8 +33,6 @@ own terms.
 
 [Validation status](../../life-science/rfd4-proteina/validation.md).
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 Upload the example input to your bucket first, as the
@@ -81,5 +79,3 @@ structures from a job that still reports success.
 > both monomer CIFs reached the bucket non-empty. Signed-in console acceptance of
 > the button is still pending; see the
 > [validation status](../../life-science/rfd4-proteina/validation.md).
-
-<!-- /factory:cli -->

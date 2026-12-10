@@ -148,8 +148,6 @@ use whichever 8-GPU platform your project offers.
 > result, its guardrails need `HF_TOKEN` with access to the gated guardrail models, or
 > `--no-guardrails`.
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 ```bash
@@ -180,8 +178,6 @@ the container with `--ipc=host`). The 8×H100 preset has 1.6 TB of RAM, so 128 G
 > change every 15 minutes while the resource is running, and a higher price does not
 > stop it. Capacity preemption can still stop it — see
 > [Choosing a pricing option](https://docs.nebius.com/signup-billing/pricing-policy#choosing-a-pricing-option).
-
-<!-- /factory:cli -->
 
 ## Troubleshooting
 

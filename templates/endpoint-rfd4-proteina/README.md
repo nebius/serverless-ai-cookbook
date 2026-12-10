@@ -33,8 +33,6 @@ public Hugging Face release.
 
 [Validation status](../../life-science/rfd4-proteina/validation.md).
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 Create the two MysteryBox secrets described in the
@@ -71,5 +69,3 @@ so first startup also downloads the NIM checkpoints before the endpoint reports 
 
 > This contribution has not had live end-to-end acceptance yet; see the
 > [validation status](../../life-science/rfd4-proteina/validation.md).
-
-<!-- /factory:cli -->

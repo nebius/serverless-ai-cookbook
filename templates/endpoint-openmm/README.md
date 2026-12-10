@@ -151,8 +151,6 @@ docker build --platform linux/amd64 \
   -t <your-registry>/openmm-rest-mcp:1 .
 ```
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 The tested image is pinned by digest so the CLI and the one-click link deploy the same build.
@@ -176,8 +174,6 @@ nebius ai endpoint create \
   --auth token \
   --volume "$OPENMM_VOLUME"
 ```
-
-<!-- /factory:cli -->
 
 ## Cost and cleanup
 

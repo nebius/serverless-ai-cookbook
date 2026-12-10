@@ -215,8 +215,6 @@ every one of them runs unchanged against this endpoint by pointing `base_url` at
 > ⚠️ When you are done testing, **delete the endpoint** so it stops billing — see
 > [How to delete an endpoint](https://docs.nebius.com/serverless/endpoints/manage#how-to-delete-an-endpoint).
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 ```bash
@@ -258,8 +256,6 @@ within ~1.5× of the H100 figures above. Good fit for preemptible capacity.
 | --- | --- | --- | --- |
 | **Cosmos3-Edge** (4B) | `nvidia/Cosmos3-Edge` | `gpu-h100-sxm` / `1gpu-16vcpu-200gb` (validated), `gpu-rtx6000-a` / `1gpu-24vcpu-218gb` (uk-south2), or `gpu-l40s-a` / `1gpu-16vcpu-64gb` | Same flags, validated with this template's requests on H100. 4.7 GiB of weights, 131k context, ready in ~7 min. Edge **reasons by default** (emits `<think>…</think>` even without the instruction) and spends ~2× Nano's prompt tokens per video — give it `max_tokens ≥ 512` or ask for "only the letter/JSON" when you want a short answer. |
 | **Cosmos3-Super** (64B) | `nvidia/Cosmos3-Super` and `--tensor-parallel-size 8` | `gpu-h200-sxm` / `8gpu-128vcpu-1600gb` | Highest quality; Nebius offers 1- and 8-GPU presets, so Super runs TP=8. Not validated in this template. |
-
-<!-- /factory:cli -->
 
 ## Troubleshooting
 
