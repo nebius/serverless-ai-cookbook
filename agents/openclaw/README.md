@@ -46,12 +46,8 @@ export NEBIUS_API_KEY="your-tokenfactory-key"
 # Generate a random token to protect your gateway
 export AUTH_TOKEN=$(openssl rand -hex 32)
 
-# Fetch your project's subnet ID automatically
-export SUBNET_ID=$(nebius vpc subnet list --format jsonpath='{.items[0].metadata.id}')
-
 # Verify
 echo "AUTH_TOKEN=$AUTH_TOKEN"
-echo "SUBNET_ID=$SUBNET_ID"
 ```
 
 > **Save your AUTH_TOKEN** — you'll need it to connect to the UI and make API requests.
@@ -132,7 +128,6 @@ nebius ai endpoint create \
   --preset 8vcpu-32gb \
   --public \
   --container-port 18789 \
-  --subnet-id "$SUBNET_ID" \
   --env "OPENCLAW_GATEWAY_TOKEN=$AUTH_TOKEN"
 ```
 
@@ -143,7 +138,8 @@ The endpoint will take a few minutes to start while the container image is pulle
 ## Step 4 — Wait for Running status
 
 ```bash
-nebius ai endpoint get-by-name --name demo-openclaw-cpu --format json | jq '.status.state'
+nebius ai endpoint list --filter 'metadata.name = "demo-openclaw-cpu"' \
+  --format json | jq '.items[0].status.state'
 ```
 
 Repeat until you see `"RUNNING"`.
@@ -153,8 +149,8 @@ Repeat until you see `"RUNNING"`.
 ## Step 5 — Get the endpoint IP
 
 ```bash
-export CPU_IP=$(nebius ai endpoint get-by-name --name demo-openclaw-cpu \
-  --format json | jq -r '.status.public_endpoints[0]')
+export CPU_IP=$(nebius ai endpoint list --filter 'metadata.name = "demo-openclaw-cpu"' \
+  --format json | jq -r '.items[0].status.public_endpoints[0]')
 echo $CPU_IP
 ```
 
@@ -211,7 +207,8 @@ Delete the endpoint when you're done to avoid charges:
 
 ```bash
 nebius ai endpoint delete \
-  $(nebius ai endpoint get-by-name --name demo-openclaw-cpu --format json | jq -r '.metadata.id')
+  $(nebius ai endpoint list --filter 'metadata.name = "demo-openclaw-cpu"' \
+    --format jsonpath='{.items[0].metadata.id}')
 ```
 
 ---

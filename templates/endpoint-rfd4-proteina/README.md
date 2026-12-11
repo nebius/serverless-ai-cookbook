@@ -33,8 +33,6 @@ public Hugging Face release.
 
 [Validation status](../../life-science/rfd4-proteina/validation.md).
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 Create the two MysteryBox secrets described in the
@@ -44,7 +42,6 @@ and one holding your chosen `AUTH_TOKEN`.
 
 ```bash
 export NEBIUS_PROJECT_ID='project-...'
-export NEBIUS_SUBNET_ID='vpcsubnet-...'
 export NGC_SECRET='<secret selector with the NGC key>'
 export AUTH_TOKEN_SECRET='<secret selector with AUTH_TOKEN>'
 
@@ -57,7 +54,6 @@ nebius ai endpoint create \
   --preset 1gpu-16vcpu-200gb \
   --container-port 8000 \
   --disk-size 200Gi \
-  --subnet-id "$NEBIUS_SUBNET_ID" \
   --auth token \
   --token-secret "$AUTH_TOKEN_SECRET" \
   --registry-secret "$NGC_SECRET" \
@@ -73,5 +69,3 @@ so first startup also downloads the NIM checkpoints before the endpoint reports 
 
 > This contribution has not had live end-to-end acceptance yet; see the
 > [validation status](../../life-science/rfd4-proteina/validation.md).
-
-<!-- /factory:cli -->

@@ -86,15 +86,15 @@ class JobRunnerTests(unittest.TestCase):
         self.assertEqual([c.args[0] for c in store.put.call_args_list], ["search.json", "search.html"])
         self.assertIn("s3://test-bucket/recipe/outputs/search.html", output)
 
-    def launch(self, **settings):
+    def launch(self, *extra_args, **settings):
         with tempfile.TemporaryDirectory() as temp:
             executable = Path(temp) / "nebius"
             executable.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
             executable.chmod(0o755)
             env = {"PATH": temp + os.pathsep + os.defpath, "NEBIUS_PROJECT_ID": "project-fixture",
-                   "NEBIUS_SUBNET_ID": "vpcsubnet-fixture", "S3_SECRET_ID": "mbsec-fixture",
+                   "S3_SECRET_ID": "mbsec-fixture",
                    "RUN_ROOT": "s3://fixture-bucket/run", "JOB_NAME": "document-index", **settings}
-            return subprocess.run(["bash", str(ROOT / "scripts/submit.sh"), "--dry-run"], cwd=temp,
+            return subprocess.run(["bash", str(ROOT / "scripts/submit.sh"), *extra_args, "--dry-run"], cwd=temp,
                                   env=env, capture_output=True, text=True)
 
     def test_launcher_defaults_to_no_cap_and_forwards_explicit_limit(self):
@@ -106,6 +106,15 @@ class JobRunnerTests(unittest.TestCase):
                 position = args.index("MAX_NEW_DOCUMENTS=" + expected)
                 self.assertEqual(args[position - 1], "--env")
                 self.assertEqual(args[-1], "--dry-run")
+
+    def test_launcher_uses_default_subnet_unless_one_is_passed(self):
+        result = self.launch()
+        result.check_returncode()
+        self.assertNotIn("--subnet-id", result.stdout.splitlines())
+        result = self.launch("--subnet-id", "vpcsubnet-fixture")
+        result.check_returncode()
+        args = result.stdout.splitlines()
+        self.assertEqual(args[args.index("--subnet-id") + 1], "vpcsubnet-fixture")
 
     def test_launcher_uses_selected_gpu_and_regional_storage(self):
         for region, platform, preset, settings in [

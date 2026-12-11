@@ -197,8 +197,6 @@ where the same requests took: text-to-image 5.4 s, text-to-video 81 frames 107 s
 > ⚠️ When you are done testing, **delete the endpoint** so it stops billing — see
 > [How to delete an endpoint](https://docs.nebius.com/serverless/endpoints/manage#how-to-delete-an-endpoint).
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 ```bash
@@ -241,8 +239,6 @@ results). A good fit for preemptible capacity.
 | --- | --- | --- | --- |
 | **Cosmos3-Edge** (4B) | `nvidia/Cosmos3-Edge` | `gpu-h100-sxm` / `1gpu-16vcpu-200gb` or `gpu-l40s-a` / `1gpu-16vcpu-64gb` | No sound generation on Edge. Not validated in this template. |
 | **Cosmos3-Super** (64B) | `nvidia/Cosmos3-Super`, add `--tensor-parallel-size 8 --enable-layerwise-offload` | `gpu-h200-sxm` / `8gpu-128vcpu-1600gb` | Highest quality; Nebius offers 1- and 8-GPU presets. Not validated in this template. |
-
-<!-- /factory:cli -->
 
 ## Troubleshooting
 

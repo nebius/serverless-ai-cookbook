@@ -121,7 +121,7 @@ class EndpointHelperTests(unittest.TestCase):
     def test_create_never_prints_or_persists_generated_credential(self):
         output = io.StringIO()
         with patch.object(endpoint, "version_check"), \
-             patch.object(endpoint, "cli", side_effect=[None, {"resource_id": "aiendpoint-recipe"}, self.ep]), \
+             patch.object(endpoint, "cli", side_effect=[None, {"resource_id": "aiendpoint-recipe"}, {"items": [self.ep]}]), \
              contextlib.redirect_stdout(output):
             endpoint.create(self.create_args())
         self.assertNotIn(FIXTURE_TOKEN, output.getvalue())
@@ -254,15 +254,15 @@ class EndpointHelperTests(unittest.TestCase):
 
     def test_api_not_found_is_distinct_from_dns_failure(self):
         with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 1, "", "rpc error: code = NotFound desc = absent")):
-            self.assertIsNone(endpoint.cli(["ai", "endpoint", "get-by-name"], required=False))
+            self.assertIsNone(endpoint.cli(["ai", "endpoint", "get"], required=False))
         with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 1, "", "DNS host not found")):
             with self.assertRaisesRegex(RuntimeError, "not found"):
-                endpoint.cli(["ai", "endpoint", "get-by-name"], required=False)
+                endpoint.cli(["ai", "endpoint", "get"], required=False)
 
     def test_unexpected_query_output_does_not_become_empty_resource(self):
         with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, "unexpected plain output", "")):
             with self.assertRaises(RuntimeError):
-                endpoint.cli(["ai", "endpoint", "get-by-name"], required=False)
+                endpoint.cli(["ai", "endpoint", "get"], required=False)
         with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, "Dry run: validated", "")):
             self.assertEqual(endpoint.cli(["ai", "endpoint", "create", "--dry-run"]), {})
 
@@ -285,10 +285,10 @@ class EndpointHelperTests(unittest.TestCase):
 
     def test_existing_uncapped_endpoint_is_not_reused_for_new_cap(self):
         with patch.object(endpoint, "version_check"), \
-             patch.object(endpoint, "cli", side_effect=[None, {"resource_id": "aiendpoint-recipe"}, self.ep]), \
+             patch.object(endpoint, "cli", side_effect=[None, {"resource_id": "aiendpoint-recipe"}, {"items": [self.ep]}]), \
              contextlib.redirect_stdout(io.StringIO()):
             endpoint.create(self.create_args())
-        with patch.object(endpoint, "version_check"), patch.object(endpoint, "cli", return_value=self.ep), \
+        with patch.object(endpoint, "version_check"), patch.object(endpoint, "cli", return_value={"items": [self.ep]}), \
              contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaises(RuntimeError):
                 endpoint.create(self.create_args(spot_pricing_policy_id="pricingpolicy-cap"))
@@ -298,7 +298,7 @@ class EndpointHelperTests(unittest.TestCase):
         regional_spec = {**self.ep["spec"], "platform": hardware["GPU_PLATFORM"], "preset": hardware["GPU_PRESET"]}
         regional = {**self.ep, "spec": regional_spec}
         with patch.dict(os.environ, hardware), patch.object(endpoint, "version_check"), \
-             patch.object(endpoint, "cli", side_effect=[{}, None, {}, regional, regional]) as cli, \
+             patch.object(endpoint, "cli", side_effect=[{}, None, {}, {"items": [regional]}, {"items": [regional]}]) as cli, \
              contextlib.redirect_stdout(io.StringIO()):
             endpoint.create(self.create_args(spot_pricing_policy_id="pricingpolicy-cap", dry_run=True))
             endpoint.create(self.create_args(spot_pricing_policy_id="pricingpolicy-cap"))
@@ -313,6 +313,19 @@ class EndpointHelperTests(unittest.TestCase):
             self.assertIn("--preemptible", command)
             self.assertEqual(command[command.index("--spot-pricing-policy-id") + 1], "pricingpolicy-cap")
 
+    def test_name_lookup_uses_exact_filter_and_rejects_duplicates(self):
+        with patch.object(endpoint, "cli", return_value={"items": [self.ep]}) as cli:
+            self.assertEqual(endpoint.endpoint_by_name("project-test", "recipe-spot"), self.ep)
+        command = cli.call_args.args[0]
+        self.assertEqual(command[:3], ["ai", "endpoint", "list"])
+        self.assertEqual(command[command.index("--filter") + 1], 'metadata.name = "recipe-spot"')
+        for empty in (None, {}, {"items": []}):
+            with patch.object(endpoint, "cli", return_value=empty):
+                self.assertIsNone(endpoint.endpoint_by_name("project-test", "recipe-spot"))
+        with patch.object(endpoint, "cli", return_value={"items": [self.ep, self.ep]}), \
+             self.assertRaisesRegex(RuntimeError, "Several Endpoints"):
+            endpoint.endpoint_by_name("project-test", "recipe-spot")
+
     def test_create_requires_platform_and_preset_together(self):
         for hardware in ({"GPU_PLATFORM": "gpu-h200-sxm"}, {"GPU_PRESET": "1gpu-16vcpu-200gb"}):
             with self.subTest(hardware=hardware), patch.dict(os.environ, hardware), \
@@ -323,14 +336,14 @@ class EndpointHelperTests(unittest.TestCase):
 
     def test_same_name_is_reused_only_for_the_requested_hardware(self):
         with patch.object(endpoint, "version_check"), \
-             patch.object(endpoint, "cli", side_effect=[None, {}, self.ep]), \
+             patch.object(endpoint, "cli", side_effect=[None, {}, {"items": [self.ep]}]), \
              contextlib.redirect_stdout(io.StringIO()):
             endpoint.create(self.create_args())
         stored = endpoint.load_state()
         # Older state records only the subnet and policy. The template supplied the GPU pair.
         self.assertEqual(stored["launch_options"], {"subnet_id": "vpcsubnet-test", "spot_pricing_policy_id": None})
         with patch.dict(os.environ, {"GPU_PLATFORM": self.config["platform"], "GPU_PRESET": self.config["preset"]}), \
-             patch.object(endpoint, "version_check"), patch.object(endpoint, "cli", return_value=self.ep) as cli, \
+             patch.object(endpoint, "version_check"), patch.object(endpoint, "cli", return_value={"items": [self.ep]}) as cli, \
              contextlib.redirect_stdout(io.StringIO()):
             endpoint.create(self.create_args())
             cli.assert_called_once()

@@ -151,8 +151,6 @@ docker build --platform linux/amd64 \
   -t <your-registry>/openmm-rest-mcp:1 .
 ```
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 The tested image is pinned by digest so the CLI and the one-click link deploy the same build.
@@ -161,7 +159,6 @@ Choose either a Shared Filesystem or Object Storage volume and create the servic
 ```bash
 export IMAGE='cr.eu-north1.nebius.cloud/e00jz93pkqx2m4vqj4/cb24@sha256:4a30409ff30ca0906743938363f0f92903a7ba4c49dd4f8dfc1ab2e9634d3184'
 export NEBIUS_PROJECT_ID='project-...'
-export NEBIUS_SUBNET_ID='vpcsubnet-...'
 export OPENMM_VOLUME='computefilesystem-<id>:/mnt/hcls:rw'
 # Or use: s3://<bucket>:/mnt/hcls:rw:<aws-profile>@<secret-selector>
 
@@ -174,12 +171,9 @@ nebius ai endpoint create \
   --preset 1gpu-8vcpu-32gb \
   --container-port 8000 \
   --disk-size 100Gi \
-  --subnet-id "$NEBIUS_SUBNET_ID" \
   --auth token \
   --volume "$OPENMM_VOLUME"
 ```
-
-<!-- /factory:cli -->
 
 ## Cost and cleanup
 

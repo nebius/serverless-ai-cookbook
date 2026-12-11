@@ -90,5 +90,5 @@ cat <<EOF
 Endpoint created. Keep the AUTH_TOKEN value in your shell for test requests.
 
 Get the endpoint IP:
-  nebius ai endpoint get-by-name --name "$ENDPOINT_NAME" --format json
+  nebius ai endpoint list --filter 'metadata.name = "$ENDPOINT_NAME"' --format json
 EOF

@@ -3,7 +3,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${NEBIUS_PROJECT_ID:?Set NEBIUS_PROJECT_ID in .env}"
-: "${NEBIUS_SUBNET_ID:?Set NEBIUS_SUBNET_ID in .env}"
 : "${S3_SECRET_ID:?Set S3_SECRET_ID in .env}"
 : "${RUN_ROOT:?Set RUN_ROOT in .env}"
 : "${JOB_NAME:?Choose a new JOB_NAME for this attempt}"
@@ -30,7 +29,6 @@ nebius ai job create \
   --platform "$GPU_PLATFORM" --preset "$GPU_PRESET" \
   --preemptible --follows-spot-price \
   --disk-size 80Gi --timeout 1h --restart-policy never \
-  --subnet-id "$NEBIUS_SUBNET_ID" \
   --container-command python3 --args /recipe/run_job.py \
   --inject-file scripts/run_job.py:/recipe/run_job.py \
   --env "RUN_ROOT=$RUN_ROOT" \

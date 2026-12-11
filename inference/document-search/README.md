@@ -14,9 +14,9 @@ Build a searchable index of 1,000 Wikipedia reference passages from the Databric
 
 ## 1. Set up
 
-You need a [Nebius AI Cloud account](https://docs.nebius.com/signup-billing/sign-up) with access to a project that can run paid GPU workloads. Use your project's region if it offers Serverless AI, Object Storage and a compatible preemptible GPU. The Job needs a subnet with internet access. [Regional availability](https://docs.nebius.com/overview/regions)
+You need a [Nebius AI Cloud account](https://docs.nebius.com/signup-billing/sign-up) with access to a project that can run paid GPU workloads. Use your project's region if it offers Serverless AI, Object Storage and a compatible preemptible GPU. [Regional availability](https://docs.nebius.com/overview/regions)
 
-On your computer, install Git and the [Nebius CLI](https://docs.nebius.com/cli/install) 0.12.305 or newer, then get the recipe:
+On your computer, install Git and the [Nebius CLI](https://docs.nebius.com/cli/install) 0.12.313 or newer, then get the recipe:
 
 ```bash
 git clone https://github.com/nebius/serverless-ai-cookbook.git
@@ -29,7 +29,7 @@ In the [console](https://console.nebius.com), open the same project and prepare:
 
 - A private Object Storage bucket in your project's region and an [S3 access key](https://docs.nebius.com/iam/service-accounts/access-keys) for a service account with `storage.object-editor` access to it.
 - One active SecretStash secret for this bucket with two text entries, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Reuse the secret from a previous document-index Job if it’s still active. For a first run, open Cryptography → SecretStash → Create secret and use **Add pair** for the second entry. Copy the secret’s `mbsec-…` ID. [SecretStash setup](https://docs.nebius.com/mysterybox/secrets/create).
-- Your project ID from the project selector’s ⋯ menu → Copy project ID, and a subnet ID from Networking → Virtual Networks → Subnets.
+- Your project ID from the project selector’s ⋯ menu → Copy project ID.
 
 Your account needs permission to create Jobs and read the secret payload (`mysterybox.payload-viewer`, included in `admin`).
 
@@ -48,7 +48,6 @@ Fill in your region, the two GPU IDs and the resource IDs below. Use a fresh buc
 ```bash
 cat > .env <<'ENV'
 export NEBIUS_PROJECT_ID="YOUR_PROJECT_ID"
-export NEBIUS_SUBNET_ID="YOUR_SUBNET_ID"
 export NEBIUS_REGION="YOUR_BUCKET_REGION"
 export GPU_PLATFORM="YOUR_GPU_PLATFORM"
 export GPU_PRESET="YOUR_ONE_GPU_PRESET"
@@ -75,6 +74,14 @@ The first command checks your settings. The second submits the Job.
 JOB_NAME=document-index bash scripts/submit.sh --dry-run &&
 JOB_NAME=document-index bash scripts/submit.sh --async
 ```
+
+If the dry run fails with `cannot validate without a subnet`, the project has no network yet. Create it once, then run both commands again:
+
+```bash
+nebius vpc network create-default --parent-id "$NEBIUS_PROJECT_ID" --name default-network
+```
+
+The Job uses the project’s default subnet. To use another subnet, add `--subnet-id YOUR_SUBNET_ID` to both commands.
 
 Open Serverless AI → Jobs → document-index → Logs. Allow a few minutes for startup. The L40S run on November 13 and the H100 run on November 19, 2026 both finished about six minutes after submission. [Run records](VALIDATION.md). Account and storage setup take additional time. Wait for Completed and check:
 

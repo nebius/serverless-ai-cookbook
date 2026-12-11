@@ -48,7 +48,7 @@ The four cases at 5.8 seconds of simulated time. The simplified arm connects rec
 ## Requirements and compute
 
 - Authenticated Nebius CLI, Docker with Linux AMD64 support, AWS CLI, and Python 3.10+ for local checks and launch commands.
-- A project, subnet, Container Registry, Object Storage bucket, and L40S quota in one region. Each concurrent case needs its own GPU allocation; the default sweep submits four jobs.
+- A project, Container Registry, Object Storage bucket, and L40S quota in one region. Each concurrent case needs its own GPU allocation; the default sweep submits four jobs.
 - A SecretStash secret with payload keys `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, granting bucket write access. Local AWS CLI credentials need read access; deletion is optional.
 - An RTX-capable platform and outbound access to NVIDIA's hosted assets. H100 and A100 lack the RT cores Isaac Sim requires. Review the [Isaac Sim 6.1 requirements](https://docs.isaacsim.omniverse.nvidia.com/6.1.0/installation/requirements.html).
 
@@ -90,14 +90,12 @@ Prepare these resources once, then replace the configuration placeholders:
 | Requirement | Setup and value to copy |
 | --- | --- |
 | CLI profile and project | [Install](https://docs.nebius.com/cli/install) and [configure the CLI](https://docs.nebius.com/cli/configure). Select a profile whose default project is the intended job project. |
-| Subnet | [Find the subnet ID](https://docs.nebius.com/vpc/networking/resources), `vpcsubnet-…`, in that project and region. |
 | Container Registry | [Create a registry and configure Docker authentication](https://docs.nebius.com/container-registry/quickstart); copy its `registry-…` ID. |
 | Object Storage | [Create a bucket](https://docs.nebius.com/object-storage/quickstart) and [configure an AWS CLI profile](https://docs.nebius.com/object-storage/interfaces/aws-cli); copy its S3 name. |
 | SecretStash | [Create a secret](https://docs.nebius.com/mysterybox/secrets/create) with both S3 payload keys and grant the job identity access. Copy its selector; [job secret injection](https://docs.nebius.com/serverless/jobs/manage) matches each environment variable to the same-named payload key. |
 
 ```bash
 export NEBIUS_PROFILE=YOUR_PROFILE
-export NEBIUS_SUBNET_ID=YOUR_SUBNET_ID
 export NEBIUS_REGISTRY_ID=YOUR_REGISTRY_ID
 export REGION=YOUR_REGION
 export S3_BUCKET=YOUR_BUCKET_S3_NAME
@@ -121,7 +119,7 @@ This case uses the positions in [NVIDIA's manipulation example](https://docs.isa
 export RUN_ID="single-$(date -u +%Y%m%dT%H%M%SZ)-$RANDOM"
 export CASE_COUNT=1
 nebius ai job create \
-  --profile "$NEBIUS_PROFILE" --subnet-id "$NEBIUS_SUBNET_ID" \
+  --profile "$NEBIUS_PROFILE" \
   --name "isaac-pick-$RUN_ID" --image "$IMAGE" --async \
   --platform gpu-l40s-a --preset 1gpu-8vcpu-32gb --timeout 2h \
   --env ACCEPT_EULA=Y --env PRIVACY_CONSENT=Y \
@@ -149,11 +147,11 @@ Require terminal **COMPLETED**, then use step 4 to download and check this case 
 ```bash
 python3 launch.py --image "$IMAGE" --bucket "$S3_BUCKET" \
   --region "$REGION" --s3-secret "$S3_SECRET" \
-  --profile "$NEBIUS_PROFILE" --subnet-id "$NEBIUS_SUBNET_ID" \
+  --profile "$NEBIUS_PROFILE" \
   --record-motion --dry-run
 python3 launch.py --image "$IMAGE" --bucket "$S3_BUCKET" \
   --region "$REGION" --s3-secret "$S3_SECRET" \
-  --profile "$NEBIUS_PROFILE" --subnet-id "$NEBIUS_SUBNET_ID" --record-motion
+  --profile "$NEBIUS_PROFILE" --record-motion
 ```
 
 The launcher returns after submission, prints each job ID and S3 URI, and writes `runs/<run-id>/jobs.jsonl`. It keeps earlier IDs if a later submission fails. Monitor those IDs individually with the commands in step 2; wait for every job to reach **COMPLETED** before downloading. Search the run ID in the console to see the whole sweep.
@@ -281,7 +279,7 @@ Paste this from the cookbook directory:
 
 ```text
 Read README.md, Dockerfile, launch.py, run.py, sweep.json, and test_recipe.py.
-Use existing Nebius profile, subnet, registry, S3 bucket and secret-selector
+Use existing Nebius profile, registry, S3 bucket and secret-selector
 settings; ask for missing values. Never print credentials. Run local tests,
 build and push one short-named Linux AMD64 image, and inspect a launcher dry-run.
 Check RTX platform/driver requirements. Submit one recorded case first and save

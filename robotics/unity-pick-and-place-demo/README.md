@@ -47,9 +47,9 @@ These are observations from one calibrated scene, not a performance guarantee. C
 ## Requirements and compute
 
 - Unity Editor **6000.6.5f1**, licensed and installed with **Linux Build Support (Mono)**. See [Unity setup](docs/build-unity.md). No local NVIDIA GPU is required to build; running the Linux player requires native Linux x86-64 with NVIDIA graphics or the cloud job below.
-- Docker with Linux AMD64 build support, authenticated Nebius CLI, and AWS CLI configured for Object Storage.
+- Docker with Linux AMD64 build support, authenticated [Nebius CLI](https://docs.nebius.com/cli/install) 0.12.313 or newer, and AWS CLI configured for Object Storage.
 - Python 3.11+ and FFmpeg (`ffmpeg` and `ffprobe`) for local artifact checks. Extra policy/ROS checks run inside the image.
-- A project, subnet, bucket, registry, and L40S quota in the same region. The robot source and shipped model are public and ungated.
+- A project, bucket, registry, and L40S quota in the same region. The robot source and shipped model are public and ungated.
 
 | Stage | Resources | Work |
 | --- | --- | --- |
@@ -89,14 +89,12 @@ Prepare these resources once, then replace the placeholders in the configuration
 | Requirement | Setup and value to copy |
 | --- | --- |
 | CLI profile and project | [Install](https://docs.nebius.com/cli/install) and [authenticate the CLI](https://docs.nebius.com/cli/configure); copy the profile name and `project-…` ID. |
-| Subnet | [Find the subnet ID](https://docs.nebius.com/vpc/networking/resources), `vpcsubnet-…`, in the selected project/region. |
 | Object Storage | [Create a bucket](https://docs.nebius.com/object-storage/quickstart) and [configure AWS CLI credentials](https://docs.nebius.com/object-storage/interfaces/aws-cli); copy its S3 name and `storagebucket-…` resource ID. |
 | Container Registry | [Create a registry and configure Docker authentication](https://docs.nebius.com/container-registry/quickstart); copy its `registry-…` ID. |
 
 ```bash
 export NEBIUS_PROFILE=YOUR_PROFILE
 export NEBIUS_PROJECT_ID=YOUR_PROJECT_ID
-export NEBIUS_SUBNET_ID=YOUR_SUBNET_ID
 export NEBIUS_BUCKET=YOUR_BUCKET_S3_NAME
 export NEBIUS_BUCKET_ID=YOUR_STORAGEBUCKET_ID
 export NEBIUS_REGISTRY_ID=YOUR_REGISTRY_ID
@@ -104,7 +102,7 @@ export NEBIUS_REGION=YOUR_REGION
 export NEBIUS_S3_ENDPOINT="https://storage.$NEBIUS_REGION.nebius.cloud"
 export AWS_PROFILE=YOUR_OBJECT_STORAGE_PROFILE
 export NEBIUS_IMAGE="cr.$NEBIUS_REGION.nebius.cloud/${NEBIUS_REGISTRY_ID#registry-}/ur3:$(date -u +%m%d%H%M%S)"
-nebius iam project get "$NEBIUS_PROJECT_ID" --profile "$NEBIUS_PROFILE"
+nebius iam v2 project get "$NEBIUS_PROJECT_ID" --profile "$NEBIUS_PROFILE"
 aws s3 ls "s3://$NEBIUS_BUCKET/" --endpoint-url "$NEBIUS_S3_ENDPOINT"
 ```
 
@@ -137,6 +135,14 @@ export RUN_ID="pick-$(date -u +%Y%m%dT%H%M%SZ)"
 bash scripts/job.sh dry-run
 bash scripts/job.sh submit
 ```
+
+If the dry run fails with `cannot validate without a subnet`, the project has no network yet. Create it once, then run both commands again:
+
+```bash
+nebius vpc network create-default --parent-id "$NEBIUS_PROJECT_ID" --name default-network --profile "$NEBIUS_PROFILE"
+```
+
+The job uses the project’s default subnet. To use another subnet, export `NEBIUS_SUBNET_ID` before you run `job.sh`.
 
 The helper prints the run ID, artifact prefix, receipt location, and job lookup/monitoring commands. Save the returned job ID:
 

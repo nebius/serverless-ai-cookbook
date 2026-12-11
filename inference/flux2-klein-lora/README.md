@@ -139,8 +139,8 @@ export IMAGE="<registry/repository@sha256:digest>"
 export HF_TOKEN_SECRET_SELECTOR="<secret-id>@<version-id>"
 export AUTH_TOKEN_SECRET_SELECTOR="<secret-id>@<version-id>"
 
-# Optional when the profile/project has no suitable default subnet:
-export SUBNET_ID="<subnet-id>"
+# Optional. Without it, the endpoint uses the project's default subnet:
+# export SUBNET_ID="<subnet-id>"
 
 # Optional for private registries. The secret payload must contain
 # REGISTRY_USERNAME and REGISTRY_PASSWORD.

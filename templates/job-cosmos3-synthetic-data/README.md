@@ -129,8 +129,6 @@ second clip in a pair shows ~2× the true render time; the GPU renders one clip 
 
 Plus ~10 minutes of start-up per job. For hundreds of clips, run N shards in parallel.
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 ```bash
@@ -163,8 +161,6 @@ same `RUN_ID`. On H100 in eu-north1 use `--platform gpu-h100-sxm --preset 1gpu-1
 > change every 15 minutes while the resource is running, and a higher price does not
 > stop it. Capacity preemption can still stop it — see
 > [Choosing a pricing option](https://docs.nebius.com/signup-billing/pricing-policy#choosing-a-pricing-option).
-
-<!-- /factory:cli -->
 
 ## Troubleshooting
 

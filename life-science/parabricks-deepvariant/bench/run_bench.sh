@@ -25,7 +25,7 @@ Required environment:
   AWS_ACCESS_KEY_ID     Object Storage access key ID
   AWS_SECRET_ACCESS_KEY Object Storage secret access key, or set
                         AWS_SECRET_ACCESS_KEY_SECRET to a MysteryBox selector
-  PARENT_ID             Project ID used for polling with get-by-name
+  PARENT_ID             Project ID used for polling with job list --filter
 
 Optional environment:
   HOURLY_RATE_USD SAMPLE_ID S3_OUTPUT_PREFIX AWS_DEFAULT_REGION
@@ -49,7 +49,7 @@ if [[ -z "${AWS_SECRET_ACCESS_KEY:-}" && -z "${AWS_SECRET_ACCESS_KEY_SECRET:-}" 
     echo "Error: set AWS_SECRET_ACCESS_KEY or AWS_SECRET_ACCESS_KEY_SECRET." >&2
     exit 1
 fi
-: "${PARENT_ID:?PARENT_ID required for polling with nebius ai job get-by-name}"
+: "${PARENT_ID:?PARENT_ID required for polling with nebius ai job list}"
 
 command -v nebius >/dev/null || { echo "nebius CLI is required" >&2; exit 127; }
 command -v aws >/dev/null || { echo "aws CLI is required to fetch run_metadata.json" >&2; exit 127; }
@@ -78,7 +78,7 @@ if [[ -z "${AWS_SECRET_ACCESS_KEY:-}" && -n "${AWS_SECRET_ACCESS_KEY_SECRET:-}" 
     fi
 
     SECRET_PAYLOAD="$TMP_DIR/aws-secret-payload.json"
-    SECRET_CMD=(nebius mysterybox payload get --secret-id "$SECRET_ID" --format json)
+    SECRET_CMD=(nebius secretstash v1 payload get --secret-id "$SECRET_ID" --format json)
     if [[ -n "$VERSION_ID" ]]; then
         SECRET_CMD+=(--version-id "$VERSION_ID")
     fi
@@ -120,8 +120,8 @@ EMPTY_STATUS_COUNT=0
 while :; do
     STATUS_JSON="$TMP_DIR/status.json"
     STATUS_ERR="$TMP_DIR/status.err"
-    if ! nebius ai job get-by-name \
-        --name "$JOB_NAME" \
+    if ! nebius ai job list \
+        --filter "metadata.name = \"$JOB_NAME\"" \
         --parent-id "$PARENT_ID" \
         --format json >"$STATUS_JSON" 2>"$STATUS_ERR"; then
         echo "Failed to poll job $JOB_NAME:" >&2
@@ -142,6 +142,8 @@ try:
 except json.JSONDecodeError:
     print("")
     raise SystemExit
+if isinstance(payload, dict) and "items" in payload:
+    payload = (payload["items"] or [{}])[0]
 for path in (("status", "state"), ("status", "phase"), ("state",), ("phase",)):
     cur = payload
     for key in path:

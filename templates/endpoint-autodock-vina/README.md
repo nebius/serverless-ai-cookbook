@@ -193,8 +193,6 @@ docker build --platform linux/amd64 \
   -t <your-registry>/autodock-vina-rest-mcp:1 .
 ```
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 The tested image is pinned by digest so the CLI and the one-click link deploy the same build.
@@ -202,7 +200,6 @@ The tested image is pinned by digest so the CLI and the one-click link deploy th
 ```bash
 export IMAGE='cr.eu-north1.nebius.cloud/e00jz93pkqx2m4vqj4/cb23@sha256:f80ba1d50f7bbbd6192f9695a71691bdd37390d3bfc0e6152d9cb0a80ef2f171'
 export NEBIUS_PROJECT_ID='project-...'
-export NEBIUS_SUBNET_ID='vpcsubnet-...'
 export VINA_VOLUME='computefilesystem-<id>:/mnt/hcls:rw'
 # Or: s3://<bucket>:/mnt/hcls:rw:<aws-profile>@<secret-selector>
 
@@ -215,12 +212,9 @@ nebius ai endpoint create \
   --preset 4vcpu-16gb \
   --container-port 8000 \
   --disk-size 100Gi \
-  --subnet-id "$NEBIUS_SUBNET_ID" \
   --auth token \
   --volume "$VINA_VOLUME"
 ```
-
-<!-- /factory:cli -->
 
 ## Cost and cleanup
 

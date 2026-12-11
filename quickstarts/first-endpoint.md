@@ -29,7 +29,7 @@ It validates endpoint lifecycle, network exposure, and auth behavior before movi
 
 ## Prerequisites
 
-- Nebius CLI is installed and configured (see [Setup](../README.md#setup))
+- Nebius CLI 0.12.313 or newer is installed and configured (see [Prerequisites](../README.md#prerequisites))
 - you are in a tenant group with admin permissions
 - quota is available:
   - Compute -> Number of virtual machines
@@ -67,8 +67,8 @@ nebius ai endpoint create \
   --auth token \
   --token "$AUTH_TOKEN"
 
-export ENDPOINT_ID=$(nebius ai endpoint get-by-name \
-  --name qs-endpoint-nginx --format jsonpath='{.metadata.id}')
+export ENDPOINT_ID=$(nebius ai endpoint list \
+  --filter 'metadata.name = "qs-endpoint-nginx"' --format jsonpath='{.items[0].metadata.id}')
 export ENDPOINT_IP=$(nebius ai endpoint get "$ENDPOINT_ID" \
   --format jsonpath='{.status.public_endpoints[0]}')
 echo "ENDPOINT_IP=$ENDPOINT_IP"
@@ -76,7 +76,7 @@ curl -v "http://$ENDPOINT_IP" -H "Authorization: Bearer $AUTH_TOKEN"
 curl -v "http://$ENDPOINT_IP"
 ```
 
-Note: If your organization uses custom networking, you might need to to specify `--subnet-id`. See [Network and Subnet Selection](../DEVELOPER_GUIDE.md#network-and-subnet-selection) for details.
+Note: `--subnet-id` is optional. Without it, the endpoint uses the project's default subnet, and creates one on a new project. To use a specific subnet, see [Network and Subnet Selection](../DEVELOPER_GUIDE.md#network-and-subnet-selection).
 
 ## Expected output
 

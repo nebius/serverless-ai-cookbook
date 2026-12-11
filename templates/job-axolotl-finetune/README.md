@@ -30,8 +30,6 @@ default Apache-2.0 base model).
 > ⚠️ When you are done testing, **delete the job** so it stops billing — see
 > [How to delete a job](https://docs.nebius.com/serverless/jobs/manage#how-to-delete-a-job).
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 ```bash
@@ -60,8 +58,6 @@ checkpoints are copied straight into `output/`.
 > change every 15 minutes while the resource is running, and a higher price does not
 > stop it. Capacity preemption can still stop it — see
 > [Choosing a pricing option](https://docs.nebius.com/signup-billing/pricing-policy#choosing-a-pricing-option).
-
-<!-- /factory:cli -->
 
 ## Troubleshooting
 

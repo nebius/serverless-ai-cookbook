@@ -33,7 +33,7 @@ This gives a practical baseline for adapter fine-tuning with managed GPUs and pe
 ### Requirements
 
 - you are in a tenant group with admin permissions
-- Nebius CLI is installed and configured (see [Setup](../../README.md#setup))
+- Nebius CLI 0.12.313 or newer is installed and configured (see [Prerequisites](../../README.md#prerequisites))
 - AWS CLI is installed and configured
 
 ### Runtime / compute
@@ -128,7 +128,8 @@ nebius ai job create \
 Get job ID:
 
 ```bash
-nebius ai job get-by-name --name fine-tuning-axolotl-qwen-lora
+nebius ai job list --filter 'metadata.name = "fine-tuning-axolotl-qwen-lora"' \
+  --format jsonpath='{.items[0].metadata.id}'
 ```
 
 Inspect status and logs:

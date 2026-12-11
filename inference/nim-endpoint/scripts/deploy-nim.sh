@@ -47,8 +47,11 @@ docker pull "$NIM_IMAGE"
 docker tag  "$NIM_IMAGE" "$TARGET"
 docker push "$TARGET"
 
-SUBNET_ID="${SUBNET_ID:-$(nebius vpc subnet list --parent-id "$PROJECT_ID" \
-  --format json | jq -r '.items[0].metadata.id')}"
+# Without SUBNET_ID the endpoint uses the project's default subnet.
+SUBNET_ARGS=()
+if [ -n "${SUBNET_ID:-}" ]; then
+  SUBNET_ARGS=(--subnet-id "$SUBNET_ID")
+fi
 
 echo ">> Creating endpoint '${NIM_NAME}' on ${PLATFORM}/${PRESET} ..."
 nebius ai endpoint create \
@@ -58,7 +61,7 @@ nebius ai endpoint create \
   --container-port 8000 \
   --platform "$PLATFORM" --preset "$PRESET" \
   --disk-size "$DISK" \
-  --subnet-id "$SUBNET_ID" \
+  ${SUBNET_ARGS[@]+"${SUBNET_ARGS[@]}"} \
   --env NGC_API_KEY="$NGC_API_KEY" \
   --public --auth token --token "$AUTH_TOKEN"
 
@@ -68,7 +71,7 @@ cat <<EOF
 
 Wait for readiness, then call it:
 
-  ID=\$(nebius ai endpoint get-by-name --parent-id "${PROJECT_ID}" --name "${NIM_NAME}" --format jsonpath='{.metadata.id}')
+  ID=\$(nebius ai endpoint list --parent-id "${PROJECT_ID}" --filter 'metadata.name = "${NIM_NAME}"' --format jsonpath='{.items[0].metadata.id}')
   IP=\$(nebius ai endpoint get "\$ID" --format json | jq -r '.status.public_endpoints[0]')
   # poll until {"status":"ready"}:
   curl -s "http://\$IP/v1/health/ready" -H "Authorization: Bearer ${AUTH_TOKEN}"

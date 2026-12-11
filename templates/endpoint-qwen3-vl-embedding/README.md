@@ -160,8 +160,6 @@ For production, keep token auth on and send `Authorization: Bearer <token>` — 
 > ⚠️ When you are done testing, **delete the endpoint** so it stops billing — see
 > [How to delete an endpoint](https://docs.nebius.com/serverless/endpoints/manage#how-to-delete-an-endpoint).
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 The image entrypoint is `vllm`, so pass the full server command as the container
@@ -206,8 +204,6 @@ Cheaper variant — the **2B** on a single L40S (change `--model` to
 > change every 15 minutes while the resource is running, and a higher price does not
 > stop it. Capacity preemption can still stop it — see
 > [Choosing a pricing option](https://docs.nebius.com/signup-billing/pricing-policy#choosing-a-pricing-option).
-
-<!-- /factory:cli -->
 
 ## Troubleshooting
 

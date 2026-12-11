@@ -175,8 +175,6 @@ docker build --platform linux/amd64 \
   -t <your-registry>/autodock-gpu-rest-mcp:1 .
 ```
 
-<!-- factory:cli -->
-
 ## CLI alternative
 
 The tested image is pinned by digest so the CLI and the one-click link deploy the same build.
@@ -184,7 +182,6 @@ The tested image is pinned by digest so the CLI and the one-click link deploy th
 ```bash
 export IMAGE='cr.eu-north1.nebius.cloud/e00jz93pkqx2m4vqj4/cb22@sha256:5c81e5455f526e19ec0dd6a34cf3dad51816898ebef2d7797e181e7879760f71'
 export NEBIUS_PROJECT_ID='project-...'
-export NEBIUS_SUBNET_ID='vpcsubnet-...'
 export AUTODOCK_VOLUME='computefilesystem-<id>:/mnt/hcls:rw'
 # Or: s3://<bucket>:/mnt/hcls:rw:<aws-profile>@<secret-selector>
 
@@ -197,12 +194,9 @@ nebius ai endpoint create \
   --preset 1gpu-16vcpu-200gb \
   --container-port 8000 \
   --disk-size 100Gi \
-  --subnet-id "$NEBIUS_SUBNET_ID" \
   --auth token \
   --volume "$AUTODOCK_VOLUME"
 ```
-
-<!-- /factory:cli -->
 
 ## Cost and cleanup
 

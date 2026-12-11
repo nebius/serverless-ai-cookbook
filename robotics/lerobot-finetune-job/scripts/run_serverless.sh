@@ -19,7 +19,7 @@
 #                       cr.eu-north1.nebius.cloud/e00gw2b7v3pxetvpy7)
 #   IMAGE_TAG           Image tag / version (default: v0.1.0)
 #   IMAGE               Full image ref; overrides REGISTRY + IMAGE_TAG if set
-#   SUBNET_ID           Nebius subnet ID (only needed when the project has multiple subnets)
+#   SUBNET_ID           Nebius subnet ID (optional; default: the project's default subnet)
 #   JOB_PLATFORM        GPU platform  (default: gpu-h100-sxm)
 #   JOB_PRESET          Resource preset  (default: 1gpu-16vcpu-200gb)
 #   JOB_DISK            Disk size      (default: 450Gi)
@@ -153,7 +153,7 @@ if [ -n "${WANDB_API_KEY:-}" ]; then
     CREATE_CMD+=(--env "WANDB_API_KEY=$WANDB_API_KEY")
 fi
 
-# Multiple-subnet projects require an explicit subnet ID
+# Optional: use a specific subnet instead of the project's default
 if [ -n "$SUBNET_ID" ]; then
     CREATE_CMD+=(--subnet-id "$SUBNET_ID")
 fi

@@ -171,7 +171,7 @@ export PARENT_ID="<project-id>"
 export PLATFORM="gpu-b200-sxm-a"
 export PRESET="1gpu-20vcpu-224gb"
 export PREEMPTIBLE="true" # optional, useful for quick validation
-export SUBNET_ID="<subnet-id>" # optional
+# export SUBNET_ID="<subnet-id>" # optional; default: the project's default subnet
 export BIONEMO_MODEL_SERVICE_MODE="demo"
 
 scripts/run_self_hosted_bionemo_job_smoke.sh
@@ -195,7 +195,7 @@ Create a token-protected GPU endpoint:
 ```bash
 export PLATFORM="gpu-b200-sxm-a"
 export PRESET="1gpu-20vcpu-224gb"
-export SUBNET_ID="<subnet-id>" # optional
+# export SUBNET_ID="<subnet-id>" # optional; default: the project's default subnet
 export BIONEMO_ENDPOINT_NAME="self-hosted-bionemo-demo"
 export AUTH_TOKEN="$(openssl rand -hex 32)"
 export BIONEMO_MODEL_SERVICE_MODE="demo"
@@ -212,8 +212,8 @@ export BIONEMO_API_KEY="$AUTH_TOKEN"
 When the service endpoint reaches `RUNNING`, set `BIONEMO_BASE_URL`:
 
 ```bash
-export BIONEMO_ENDPOINT_ID=$(nebius ai endpoint get-by-name --name "$BIONEMO_ENDPOINT_NAME" \
-  --format jsonpath='{.metadata.id}')
+export BIONEMO_ENDPOINT_ID=$(nebius ai endpoint list --filter "metadata.name = \"$BIONEMO_ENDPOINT_NAME\"" \
+  --format jsonpath='{.items[0].metadata.id}')
 
 export BIONEMO_BASE_URL="http://$(nebius ai endpoint get "$BIONEMO_ENDPOINT_ID" \
   --format json | jq -r '.status.public_endpoints[0]')"
@@ -255,7 +255,7 @@ export PARENT_ID="<project-id>"
 export PLATFORM="gpu-b200-sxm-a"
 export PRESET="1gpu-20vcpu-224gb"
 export PREEMPTIBLE="true" # optional, useful for quick validation
-export SUBNET_ID="<subnet-id>" # optional if your project has a default
+# export SUBNET_ID="<subnet-id>" # optional; default: the project's default subnet
 
 scripts/run_serverless_job_smoke.sh
 ```
@@ -299,7 +299,7 @@ export PARENT_ID="<project-id>"
 export IMAGE="cr.<region>.nebius.cloud/<registry-path>/bionemo-agent:0.1.0"
 export PLATFORM="gpu-b200-sxm-a" # or cpu-d3 for agent-only orchestration
 export PRESET="1gpu-20vcpu-224gb" # or 4vcpu-16gb with cpu-d3
-export SUBNET_ID="<subnet-id>" # optional
+# export SUBNET_ID="<subnet-id>" # optional; default: the project's default subnet
 export ENDPOINT_NAME="bionemo-agent"
 export AUTH_TOKEN="$(openssl rand -hex 16)"
 export BIONEMO_BASE_URL="<self-hosted-service-url>" # from step 4
@@ -329,8 +329,8 @@ unset BIONEMO_API_KEY
 Wait until the endpoint reaches `RUNNING`:
 
 ```bash
-export ENDPOINT_ID=$(nebius ai endpoint get-by-name --name "$ENDPOINT_NAME" \
-  --format jsonpath='{.metadata.id}')
+export ENDPOINT_ID=$(nebius ai endpoint list --filter "metadata.name = \"$ENDPOINT_NAME\"" \
+  --format jsonpath='{.items[0].metadata.id}')
 
 nebius ai endpoint get "$ENDPOINT_ID" --format json | jq '.status.state'
 ```
@@ -360,7 +360,7 @@ curl -sS "$ENDPOINT_URL/generate" \
 |---|---:|---|
 | `IMAGE` | Yes | Container image pushed to a registry Nebius can pull. |
 | `PARENT_ID` | Recommended | Nebius project ID. |
-| `SUBNET_ID` | Optional | Subnet ID for projects without a usable default subnet. |
+| `SUBNET_ID` | Optional | Use a specific subnet. Without it, workloads use the project's default subnet. |
 | `PLATFORM` | No | Defaults to `cpu-d3`. |
 | `PRESET` | No | Defaults to `4vcpu-16gb`. |
 | `BIONEMO_SERVICE_IMAGE` | Service only | Container image for the self-hosted BioNeMo-compatible service. |
@@ -464,7 +464,7 @@ GPU availability, preset names, and model identifiers vary by project and region
 - **`call_bionemo_service` returns `configured=false`:** set `BIONEMO_BASE_URL` and, if needed, `BIONEMO_API_KEY` or `BIONEMO_API_KEY_SECRET`.
 - **Self-hosted service returns 401:** use the same token from the service endpoint as `BIONEMO_API_KEY`, or create a MysteryBox secret with payload key `BIONEMO_API_KEY`.
 - **Image pull or cold start is slow:** keep this agent on CPU, use a small preset first, and move heavy model inference to a separate endpoint or job.
-- **`multiple subnets found, specify subnet using --subnet-id flag`:** your project has more than one subnet, so set `SUBNET_ID`. List subnets with `nebius vpc subnet list --format json | jq -r '.items[] | [.metadata.id, .metadata.name] | @tsv'` and export the one you want.
+- **`multiple subnets found, specify subnet using --subnet-id flag`:** set a subnet explicitly. Nebius CLI 0.12.313 and newer pick the default subnet instead; run `nebius update`. To choose one, set `SUBNET_ID` from `nebius vpc subnet list --format json | jq -r '.items[] | [.metadata.id, .metadata.name] | @tsv'`. See [Network and Subnet Selection](../../DEVELOPER_GUIDE.md#network-and-subnet-selection).
 
 ## Cleanup
 

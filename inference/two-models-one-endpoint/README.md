@@ -55,7 +55,7 @@ restart and get preempted independently, which this pattern gives up.
 ### Requirements
 
 - Nebius CLI installed and authenticated
-- GPU endpoint quota for the 8-GPU preset, and a subnet
+- GPU endpoint quota for the 8-GPU preset
 - Enough GPU memory for both models at the tensor-parallel sizes you choose
 
 ### Runtime / compute
@@ -70,7 +70,6 @@ Each `--container-port` is exposed separately, so two ports give two managed URL
 
 ```bash
 export NEBIUS_PROJECT_ID='project-...'
-export NEBIUS_SUBNET_ID='vpcsubnet-...'
 export AUTH_TOKEN="$(openssl rand -hex 32)"
 
 SERVE_BOTH='set -e
@@ -93,7 +92,6 @@ nebius ai endpoint create \
   --container-port 8001 \
   --disk-size 500Gi \
   --shm-size 32Gi \
-  --subnet-id "$NEBIUS_SUBNET_ID" \
   --public \
   --auth token \
   --token "$AUTH_TOKEN" \
