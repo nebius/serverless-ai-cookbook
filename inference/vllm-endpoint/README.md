@@ -78,11 +78,14 @@ curl -sS "$ENDPOINT_URL/v1/chat/completions" \
   -H "Content-Type: application/json" \
   -d "{
     \"model\": \"$MODEL_ID\",
-    \"messages\": [{\"role\": \"user\", \"content\": \"Say hello\"}]
+    \"messages\": [{\"role\": \"user\", \"content\": \"Say hello\"}],
+    \"chat_template_kwargs\": {\"enable_thinking\": false}
   }" | jq -r '.choices[0].message.content'
 ```
 
 You should see model metadata and a valid assistant response.
+
+Qwen3 thinks by default. `enable_thinking: false` keeps the `<think>` block out of the reply; remove it if you want to see the reasoning.
 
 ## How to adapt it
 
